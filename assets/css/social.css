@@ -194,3 +194,21 @@
     }
 }
 
+
+
+/* Smooth, in-place Following people search feedback. */
+#following-search-results {
+    opacity: 1;
+    transition: opacity .18s ease;
+}
+#following-search-results.is-searching {
+    opacity: .45;
+    pointer-events: none;
+}
+.following-people-search[aria-busy="true"] button {
+    opacity: .7;
+    cursor: wait;
+}
+@media (prefers-reduced-motion: reduce) {
+    #following-search-results { transition: none; }
+}
