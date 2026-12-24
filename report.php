@@ -15,10 +15,11 @@ $type = (string) ($_POST['target_type'] ?? '');
 $targetId = filter_input(INPUT_POST, 'target_id', FILTER_VALIDATE_INT) ?: 0;
 $reason = trim((string) ($_POST['reason'] ?? ''));
 $details = trim((string) ($_POST['details'] ?? ''));
-$returnTo = (string) ($_POST['return_to'] ?? 'index.php');
-
-if ($returnTo === '' || str_contains($returnTo, '://') || str_starts_with($returnTo, '//')) {
-    $returnTo = 'index.php';
+$requestedReturn = (string) ($_POST['return_to'] ?? 'index.php');
+$returnTo = 'index.php';
+if (preg_match('/^profile\\.php\\?username=[A-Za-z0-9_%.-]+$/', $requestedReturn) ||
+    preg_match('/^view-post\\.php\\?id=[0-9]+$/', $requestedReturn)) {
+    $returnTo = $requestedReturn;
 }
 if (!in_array($type, ['post', 'user'], true) || $targetId < 1 ||
     !in_array($reason, ['Spam', 'Harassment or bullying', 'Inappropriate content', 'Impersonation', 'Other'], true) ||
