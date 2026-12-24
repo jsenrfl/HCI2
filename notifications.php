@@ -32,7 +32,7 @@ $unread = count(array_filter($notifications, static fn(array $n): bool => !(bool
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Notifications | Summerly</title><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/messaging.css"></head>
 <body>
-<header class="site-header"><a class="brand" href="index.php"><span class="brand-mark">☼</span><span>summerly</span></a><nav class="main-navigation"><a class="nav-link" href="index.php">Discover</a><a class="nav-link" href="following.php">Following</a><a class="nav-link" href="messages.php">Messages</a><a class="nav-link active" href="notifications.php">Notifications</a></nav><div class="header-actions"><a class="login-link" href="profile.php?username=<?= urlencode((string) $_SESSION['username']) ?>">My profile</a></div></header>
+<?php $activeNav = 'notifications'; require __DIR__ . '/includes/navigation.php'; ?>
 <main class="messaging-wrap">
 <div class="messaging-heading"><span class="eyebrow">A LITTLE UPDATE</span><h1>Your <em>notifications.</em></h1><p>See who's connecting with you on Summerly.</p></div>
 <section class="inbox-panel">
@@ -53,4 +53,5 @@ $unread = count(array_filter($notifications, static fn(array $n): bool => !(bool
 <?php endforeach; ?></div><?php endif; ?>
 </section></main>
 <footer class="site-footer"><a class="brand brand-footer" href="index.php"><span class="brand-mark">☼</span><span>summerly</span></a><p>A place to collect inspiration, discover ideas, and share your world.</p></footer>
+<script src="assets/js/app.js" defer></script>
 </body></html>
