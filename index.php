@@ -86,7 +86,7 @@ $pageTitle = 'Discover ideas for your sunny side';
         </div>
         <?php if (isset($_GET['posted'])): ?><p class="success-message">Your post is now live. Thanks for sharing!</p><?php endif; ?>
         <?php if (isset($_GET['deleted'])): ?><p class="success-message">Your post has been removed.</p><?php endif; ?>
-        <form class="discovery-toolbar discovery-form" method="get" action="index.php">
+        <form class="discovery-toolbar discovery-form" method="get" action="index.php#inspiration">
             <div class="category-list" role="group" aria-label="Filter posts by category">
                 <a class="category-chip <?= $categorySlug === '' ? 'active' : '' ?>" href="index.php<?= $search !== '' ? '?q=' . urlencode($search) : '' ?>">For you</a>
                 <?php foreach ($categories as $category): ?>
