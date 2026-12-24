@@ -93,11 +93,7 @@ $pageTitle = 'Create a post';
     <link rel="stylesheet" href="assets/css/posts.css">
 </head>
 <body>
-<header class="site-header">
-    <a class="brand" href="index.php"><span class="brand-mark">☼</span><span>summerly</span></a>
-    <nav class="main-navigation"><a class="nav-link" href="index.php">Discover</a><a class="nav-link" href="boards.php">My boards</a></nav>
-    <div class="header-actions"><a class="login-link" href="index.php">Back to feed</a></div>
-</header>
+<?php $activeNav = ''; require __DIR__ . '/includes/navigation.php'; ?>
 <main class="editor-wrap">
     <div class="editor-heading"><span class="eyebrow">SHARE A LITTLE INSPIRATION</span><h1>Create a <em>post.</em></h1><p>Collect a moment, an idea, or something worth sharing.</p></div>
     <form class="post-form" method="post" enctype="multipart/form-data">
@@ -123,5 +119,6 @@ imageInput?.addEventListener('change', () => {
     if (file && label) label.querySelector('strong').textContent = file.name;
 });
 </script>
+<script src="assets/js/app.js" defer></script>
 </body>
 </html>
