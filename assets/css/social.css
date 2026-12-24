@@ -69,3 +69,36 @@
 .following-people-search button{display:inline-flex!important;flex:0 0 auto!important;align-items:center;justify-content:center;white-space:nowrap;margin:0!important;}
 .following-people-search .following-search-clear{flex:0 0 auto;white-space:nowrap;}
 @media(max-width:420px){.following-people-search{gap:7px;padding:9px 10px}.following-people-search button{padding:7px 10px;font-size:11px}}
+
+
+/* Match the Discover search control and align it to the left on Following. */
+.following-people-search {
+    width: min(680px, 100%);
+    max-width: 680px;
+    margin: 0 0 28px;
+}
+.following-people-search button {
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--sage);
+    color: #fff;
+    font: 700 10px var(--sans);
+    cursor: pointer;
+    transition: background .18s ease, transform .18s ease;
+}
+.following-people-search button:hover {
+    background: var(--coral);
+    transform: translateY(-1px);
+}
+.following-people-search button:focus-visible {
+    outline: 2px solid var(--coral);
+    outline-offset: 3px;
+}
+@media(max-width: 650px) {
+    .following-people-search {
+        width: 100%;
+        margin-left: 0;
+        margin-right: 0;
+    }
+}
