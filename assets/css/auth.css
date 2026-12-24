@@ -23,3 +23,16 @@
 .auth-code-input{letter-spacing:9px;text-align:center;font-size:22px!important;font-weight:700}
 .auth-footer{padding:18px;text-align:center;color:#969a91;font-size:10px}
 @media(max-width:520px){.auth-header{height:68px;padding:0 5%}.auth-card{padding:37px 23px 30px}.auth-card h1{font-size:32px}.auth-main{padding:25px 14px}}
+
+.auth-footer{
+    width:100%;
+    box-sizing:border-box;
+    padding:24px 5%;
+    border-top:1px solid rgba(39,53,43,.09);
+    background:#fff9ef;
+    color:#858a80;
+    text-align:center;
+    font-family:var(--sans,Arial,sans-serif);
+    font-size:11px;
+    line-height:1.5;
+}
