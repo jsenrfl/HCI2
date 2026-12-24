@@ -59,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Edit profile | Summerly</title><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/posts.css"><link rel="stylesheet" href="assets/css/social.css"></head><body>
-<header class="site-header"><a class="brand" href="index.php"><span class="brand-mark">☼</span><span>summerly</span></a><nav class="main-navigation"><a class="nav-link" href="index.php">Discover</a><a class="nav-link" href="following.php">Following</a><a class="nav-link" href="boards.php">My boards</a></nav></header>
+<?php $activeNav = ''; require __DIR__ . '/includes/navigation.php'; ?>
 <main class="editor-wrap"><div class="editor-heading"><span class="eyebrow">MAKE IT YOURS</span><h1>Edit your <em>profile.</em></h1><p>Let the community know a little more about you.</p></div>
 <?php foreach ($errors as $error): ?><p class="form-error"><?= e($error) ?></p><?php endforeach; ?>
 <form class="post-form" method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
@@ -69,4 +69,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <label class="form-wide">Display name<input name="display_name" maxlength="80" value="<?= e($user['display_name']) ?>" required></label>
 <label class="form-wide">Bio<textarea name="bio" rows="4" maxlength="500" placeholder="A little about you..."><?= e($user['bio']) ?></textarea><small>Up to 500 characters.</small></label>
 <label class="form-wide">Website<input type="url" name="website_url" maxlength="255" value="<?= e($user['website_url']) ?>" placeholder="https://yourwebsite.com"></label></div>
-<div class="form-actions"><a class="button button-outline" href="profile.php?username=<?= urlencode($user['username']) ?>">Cancel</a><button class="button button-dark" type="submit">Save profile</button></div></form></main></body></html>
+<div class="form-actions"><a class="button button-outline" href="profile.php?username=<?= urlencode($user['username']) ?>">Cancel</a><button class="button button-dark" type="submit">Save profile</button></div></form></main><script src="assets/js/app.js" defer></script>
+</body></html>
