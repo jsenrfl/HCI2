@@ -3,8 +3,12 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/functions.php';
 require_login();
+
+// Always load a fresh feed after follow/unfollow actions instead of reusing a cached page.
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
 $userId = (int) $_SESSION['user_id'];
-$stmt = $pdo->prepare('SELECT p.id, p.user_id, p.title, p.image_path, p.created_at, u.username, u.display_name, c.name AS category_name, EXISTS(SELECT 1 FROM board_posts bp JOIN boards b ON b.id = bp.board_id WHERE bp.post_id = p.id AND b.user_id = ?) AS is_saved FROM posts p JOIN follows f ON f.followed_id = p.user_id JOIN users u ON u.id = p.user_id LEFT JOIN categories c ON c.id = p.category_id WHERE f.follower_id = ? AND p.status = "published" AND p.deleted_at IS NULL AND p.visibility = "public" AND u.account_status = "active" ORDER BY p.created_at DESC LIMIT 60');
+$stmt = $pdo->prepare('SELECT p.id, p.user_id, p.title, p.image_path, p.created_at, u.username, u.display_name, c.name AS category_name, EXISTS(SELECT 1 FROM board_posts bp JOIN boards b ON b.id = bp.board_id WHERE bp.post_id = p.id AND b.user_id = ?) AS is_saved FROM posts p JOIN follows f ON f.followed_id = p.user_id JOIN users u ON u.id = p.user_id LEFT JOIN categories c ON c.id = p.category_id WHERE f.follower_id = ? AND p.status = "published" AND p.deleted_at IS NULL AND p.visibility = "public" AND u.account_status = "active" ORDER BY p.created_at DESC, p.id DESC LIMIT 60');
 $stmt->execute([$userId, $userId]);
 $posts = $stmt->fetchAll();
 
@@ -57,7 +61,7 @@ if ($search !== '') {
                     <form class="search-person-follow" action="follow.php" method="post">
                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="user_id" value="<?= (int) $person['id'] ?>">
-                        <input type="hidden" name="return_to" value="<?= e('following.php?' . http_build_query($_GET)) ?>">
+                        <input type="hidden" name="return_to" value="following.php">
                         <button class="button <?= $person['is_following'] ? 'button-outline' : 'button-coral' ?>" type="submit" name="action" value="<?= $person['is_following'] ? 'unfollow' : 'follow' ?>"><?= $person['is_following'] ? 'Following ✓' : 'Follow +' ?></button>
                     </form>
                 </article>
