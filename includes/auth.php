@@ -141,10 +141,7 @@ function auth_page_start(string $title): void
         <link rel="stylesheet" href="assets/css/auth.css">
     </head>
     <body class="auth-body">
-    <header class="auth-header">
-        <a class="brand" href="index.php"><span class="brand-mark">☼</span><span>summerly</span></a>
-        <a class="auth-home-link" href="index.php">Back to home</a>
-    </header>
+    <?php $activeNav = ''; require __DIR__ . '/navigation.php'; ?>
     <main class="auth-main">
         <section class="auth-card">
             <div class="auth-sun">✳</div>
@@ -160,6 +157,7 @@ function auth_page_end(): void
         </section>
     </main>
     <footer class="auth-footer">© <?= date('Y') ?> Summerly · Made for sunny minds.</footer>
+    <script src="assets/js/app.js" defer></script>
     </body>
     </html>
     <?php
