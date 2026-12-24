@@ -193,6 +193,14 @@ document.addEventListener('DOMContentLoaded', () => {
         loadResults(url.pathname + url.search + '#inspiration');
     });
 
+    // Clear the search using the same in-place request as Search.
+    form.addEventListener('click', (event) => {
+        const clearLink = event.target.closest('.following-search-clear');
+        if (!clearLink || clearLink.hidden) return;
+        event.preventDefault();
+        loadPeople(clearLink.pathname);
+    });
+
     form.addEventListener('submit', (event) => {
         event.preventDefault();
         const url = new URL(form.action, window.location.href);
@@ -250,6 +258,18 @@ document.addEventListener('DOMContentLoaded', () => {
             if (requestId !== activeRequest) return;
 
             results.innerHTML = nextResults.innerHTML;
+
+            // Keep the search field and Clear control available after every live search.
+            const nextUrl = new URL(url, window.location.href);
+            const searchInput = form.querySelector('input[name="q"]');
+            const clearLink = form.querySelector('.following-search-clear');
+            const currentQuery = nextUrl.searchParams.get('q') || '';
+            if (searchInput) searchInput.value = currentQuery;
+            if (clearLink) {
+                clearLink.href = nextUrl.pathname;
+                clearLink.hidden = currentQuery.trim() === '';
+            }
+
             results.classList.remove('is-searching');
             if (updateAddress) history.pushState({ followingSearch: true }, '', url);
         } catch (error) {
