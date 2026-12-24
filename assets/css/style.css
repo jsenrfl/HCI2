@@ -379,3 +379,12 @@ main p {
     font-size: 27px;
     line-height: normal;
 }
+
+
+/* Site-wide content typography: keep navigation and logo sizing untouched. */
+main p { font-size: 15px; }
+main li, main label, main small, main time,
+main td, main th { font-size: 14px; }
+main input, main select, main textarea { font-size: 14px; }
+main .muted, main .text-muted, main .empty-state { font-size: 14px; }
+.site-footer p, .site-footer .footer-copy { font-size: 12px; }
