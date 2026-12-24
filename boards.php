@@ -60,7 +60,7 @@ if ($selectedBoard) {
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>My boards | Summerly</title><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/posts.css"></head>
 <body>
-<header class="site-header"><a class="brand" href="index.php"><span class="brand-mark">☼</span><span>summerly</span></a><nav class="main-navigation"><a class="nav-link" href="index.php">Discover</a><a class="nav-link active" href="boards.php">My boards</a><a class="nav-link" href="create-post.php">Create post</a></nav><div class="header-actions"><a class="login-link" href="index.php">Feed</a></div></header>
+<?php $activeNav = 'boards'; require __DIR__ . '/includes/navigation.php'; ?>
 <main class="boards-wrap">
 <div class="editor-heading"><span class="eyebrow">YOUR LITTLE COLLECTIONS</span><h1>My <em>boards.</em></h1><p>Keep your favorite ideas together, all in one place.</p></div>
 <?php if (isset($_GET['created'])): ?><p class="success-message">Your board has been created.</p><?php endif; ?>
@@ -71,4 +71,5 @@ if ($selectedBoard) {
 <?php if (!$boards): ?><p class="empty-state">You haven't created any boards yet. Create one above or save a post from the discovery feed.</p><?php endif; ?>
 </div>
 <?php if ($selectedBoard): ?><section class="saved-board-posts"><h2>Saved ideas</h2><div class="masonry-grid"><?php foreach ($posts as $post): ?><article class="idea-card"><a href="view-post.php?id=<?= (int) $post['id'] ?>"><div class="idea-image"><img src="<?= e($post['image_path']) ?>" alt="<?= e($post['title']) ?>" loading="lazy"></div><div class="idea-meta"><div><h3><?= e($post['title']) ?></h3><span class="idea-category">BY <?= e($post['display_name']) ?></span></div></div></a></article><?php endforeach; ?></div><?php if (!$posts): ?><p class="empty-state">This board is empty. Save ideas from the discovery feed.</p><?php endif; ?></section><?php endif; ?>
-</main></body></html>
+</main><script src="assets/js/app.js" defer></script>
+</body></html>
