@@ -79,7 +79,7 @@ auth_page_start('Create your account');
 <h1>Find your sunshine.</h1>
 <p class="auth-intro">Create a Summerly account and start collecting the things that inspire you.</p>
 <?php if ($errors): ?><div class="auth-alert error" role="alert"><?php foreach ($errors as $error): ?><div><?= e($error) ?></div><?php endforeach; ?></div><?php endif; ?>
-<form class="auth-form" method="post" action="register.php">
+<form class="auth-form register-form" method="post" action="register.php">
     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
     <div class="auth-field"><label for="display_name">Your name</label><input id="display_name" name="display_name" type="text" maxlength="80" value="<?= e($displayName) ?>" placeholder="e.g. Alex Santos" autocomplete="name" required></div>
     <div class="auth-field"><label for="username">Username</label><input id="username" name="username" type="text" minlength="3" maxlength="30" pattern="[A-Za-z0-9_]{3,30}" value="<?= e($username) ?>" placeholder="Choose a username" autocomplete="username" required></div>
@@ -88,5 +88,5 @@ auth_page_start('Create your account');
     <div class="auth-field"><label for="confirm_password">Confirm password</label><input id="confirm_password" name="confirm_password" type="password" minlength="8" maxlength="72" placeholder="Enter your password again" autocomplete="new-password" required></div>
     <button class="button button-dark auth-submit" type="submit">Create account <span>↗</span></button>
 </form>
-<div class="auth-links"><span>Already have an account?</span><a href="login.php">Log in</a></div>
+<div class="auth-links"><span>Already have an account?</span><a href="login.php">Log in</a></div>\n<div class="signup-loading" id="signup-loading" aria-hidden="true" role="status" aria-live="polite">\n    <div class="signup-loading-card">\n        <div class="signup-loading-logo"><span class="brand-mark">☼</span><span>summerly</span></div>\n        <div class="signup-spinner" aria-hidden="true"></div>\n        <h2>Getting things ready...</h2>\n        <p>Creating your account and sending your verification code.</p>\n    </div>\n</div>
 <?php auth_page_end(); ?>
