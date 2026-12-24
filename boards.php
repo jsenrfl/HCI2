@@ -42,10 +42,18 @@ $boardsStmt = $pdo->prepare(
 );
 $boardsStmt->execute([(int) $_SESSION['user_id']]);
 $boards = $boardsStmt->fetchAll();
+$selectedBoardName = '';
 
 $selectedBoard = filter_input(INPUT_GET, 'board', FILTER_VALIDATE_INT) ?: 0;
 $posts = [];
 if ($selectedBoard) {
+    foreach ($boards as $board) {
+        if ((int) $board['id'] === $selectedBoard) {
+            $selectedBoardName = (string) $board['name'];
+            break;
+        }
+    }
+
     $savedStmt = $pdo->prepare(
         'SELECT p.id, p.title, p.image_path, p.description, u.username, u.display_name
          FROM board_posts bp JOIN boards b ON b.id = bp.board_id
@@ -70,6 +78,6 @@ if ($selectedBoard) {
 <?php foreach ($boards as $board): ?><a class="board-tile" href="boards.php?board=<?= (int) $board['id'] ?>"><span class="board-symbol">✳</span><strong><?= e($board['name']) ?></strong><small><?= (int) $board['post_count'] ?> saved <?= (int) $board['post_count'] === 1 ? 'idea' : 'ideas' ?> · <?= $board['is_private'] ? 'Private' : 'Public' ?></small><?php if ($board['description']): ?><p><?= e($board['description']) ?></p><?php endif; ?></a><?php endforeach; ?>
 <?php if (!$boards): ?><p class="empty-state">You haven't created any boards yet. Create one above or save a post from the discovery feed.</p><?php endif; ?>
 </div>
-<?php if ($selectedBoard): ?><section class="saved-board-posts"><h2>Saved ideas</h2><div class="masonry-grid"><?php foreach ($posts as $post): ?><article class="idea-card"><a href="view-post.php?id=<?= (int) $post['id'] ?>&amp;from=board&amp;board=<?= (int) $selectedBoard ?>"><div class="idea-image"><img src="<?= e($post['image_path']) ?>" alt="<?= e($post['title']) ?>" loading="lazy"></div><div class="idea-meta"><div><h3><?= e($post['title']) ?></h3><span class="idea-category">BY <?= e($post['display_name']) ?></span></div></div></a></article><?php endforeach; ?></div><?php if (!$posts): ?><p class="empty-state">This board is empty. Save ideas from the discovery feed.</p><?php endif; ?></section><?php endif; ?>
+<?php if ($selectedBoard): ?><section class="saved-board-posts"><h2><?= e($selectedBoardName !== '' ? $selectedBoardName : 'Board not found') ?></h2><div class="masonry-grid"><?php foreach ($posts as $post): ?><article class="idea-card"><a href="view-post.php?id=<?= (int) $post['id'] ?>&amp;from=board&amp;board=<?= (int) $selectedBoard ?>"><div class="idea-image"><img src="<?= e($post['image_path']) ?>" alt="<?= e($post['title']) ?>" loading="lazy"></div><div class="idea-meta"><div><h3><?= e($post['title']) ?></h3><span class="idea-category">BY <?= e($post['display_name']) ?></span></div></div></a></article><?php endforeach; ?></div><?php if (!$posts): ?><p class="empty-state">This board is empty. Save ideas from the discovery feed.</p><?php endif; ?></section><?php endif; ?>
 </main><script src="assets/js/app.js" defer></script>
 </body></html>
