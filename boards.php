@@ -36,9 +36,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $boardsStmt = $pdo->prepare(
-    'SELECT b.id, b.name, b.description, b.is_private, b.created_at, COUNT(bp.post_id) AS post_count
-     FROM boards b LEFT JOIN board_posts bp ON bp.board_id = b.id
-     WHERE b.user_id = ? GROUP BY b.id ORDER BY b.updated_at DESC'
+    'SELECT b.id, b.name, b.description, b.is_private, b.created_at,
+            (SELECT COUNT(*) FROM board_posts bp WHERE bp.board_id = b.id) AS post_count
+     FROM boards b WHERE b.user_id = ? ORDER BY b.updated_at DESC'
 );
 $boardsStmt->execute([(int) $_SESSION['user_id']]);
 $boards = $boardsStmt->fetchAll();
