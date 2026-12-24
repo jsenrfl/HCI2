@@ -80,7 +80,7 @@ function edit_value(string $key, mixed $fallback = ''): string {
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Edit post | Summerly"><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/posts.css"></head>
 <body>
-<header class="site-header"><a class="brand" href="index.php"><span class="brand-mark">☼</span><span>summerly</span></a><nav class="main-navigation"><a class="nav-link" href="index.php">Discover</a><a class="nav-link" href="boards.php">My boards</a></nav></header>
+<?php $activeNav = ''; require __DIR__ . '/includes/navigation.php'; ?>
 <main class="editor-wrap">
 <div class="editor-heading"><span class="eyebrow">MAKE IT JUST RIGHT</span><h1>Edit your <em>post.</em></h1></div>
 <form class="post-form" method="post" enctype="multipart/form-data">
@@ -97,4 +97,5 @@ function edit_value(string $key, mixed $fallback = ''): string {
 <label>Visibility<select name="visibility"><option value="public" <?= ($_POST['visibility'] ?? $post['visibility']) === 'public' ? 'selected' : '' ?>>Public</option><option value="private" <?= ($_POST['visibility'] ?? $post['visibility']) === 'private' ? 'selected' : '' ?>>Private</option></select></label>
 </div>
 <div class="form-actions"><a class="button button-outline" href="view-post.php?id=<?= $postId ?>">Cancel</a><button class="button button-dark" type="submit">Save changes ↗</button></div>
-</form></main></body></html>
+</form></main><script src="assets/js/app.js" defer></script>
+</body></html>
