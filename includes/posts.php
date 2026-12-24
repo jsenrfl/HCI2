@@ -9,8 +9,22 @@ require_once __DIR__ . '/functions.php';
  */
 function store_post_image(array $file): string
 {
-    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
-        throw new RuntimeException('Please choose an image to upload.');
+    $uploadError = $file['error'] ?? UPLOAD_ERR_NO_FILE;
+
+    if ($uploadError !== UPLOAD_ERR_OK) {
+        $messages = [
+            UPLOAD_ERR_INI_SIZE => 'The image exceeds the server upload limit. Please use a smaller image.',
+            UPLOAD_ERR_FORM_SIZE => 'The image exceeds the allowed upload size.',
+            UPLOAD_ERR_PARTIAL => 'The image was only partially uploaded. Please try again.',
+            UPLOAD_ERR_NO_FILE => 'Please choose an image to upload.',
+            UPLOAD_ERR_NO_TMP_DIR => 'The server temporary upload folder is missing.',
+            UPLOAD_ERR_CANT_WRITE => 'The server could not write the uploaded image.',
+            UPLOAD_ERR_EXTENSION => 'A PHP extension stopped the image upload.',
+        ];
+
+        throw new RuntimeException(
+            $messages[$uploadError] ?? 'An unknown image upload error occurred.'
+        );
     }
 
     if (($file['size'] ?? 0) > 5 * 1024 * 1024) {
@@ -18,6 +32,7 @@ function store_post_image(array $file): string
     }
 
     $tmp = (string) ($file['tmp_name'] ?? '');
+
     if ($tmp === '' || !is_uploaded_file($tmp)) {
         throw new RuntimeException('The uploaded image could not be verified.');
     }
@@ -25,6 +40,7 @@ function store_post_image(array $file): string
     $imageInfo = @getimagesize($tmp);
     $finfo = new finfo(FILEINFO_MIME_TYPE);
     $mime = $finfo->file($tmp);
+
     $allowed = [
         'image/jpeg' => 'jpg',
         'image/png' => 'png',
@@ -36,13 +52,26 @@ function store_post_image(array $file): string
     }
 
     $directory = dirname(__DIR__) . '/uploads/posts';
-    if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
+
+    if (!is_dir($directory) &&
+        !mkdir($directory, 0755, true) &&
+        !is_dir($directory)) {
         throw new RuntimeException('The upload folder could not be created.');
     }
 
+    if (!is_writable($directory)) {
+        throw new RuntimeException('The upload folder is not writable by PHP.');
+    }
+
     $filename = bin2hex(random_bytes(20)) . '.' . $allowed[$mime];
-    if (!move_uploaded_file($tmp, $directory . '/' . $filename)) {
-        throw new RuntimeException('The image could not be saved. Please try again.');
+    $destination = $directory . '/' . $filename;
+
+    if (!move_uploaded_file($tmp, $destination)) {
+        error_log('Summerly upload failed. Destination: ' . $destination);
+
+        throw new RuntimeException(
+            'PHP could not move the uploaded image. Check the server upload directory and PHP error log.'
+        );
     }
 
     return 'uploads/posts/' . $filename;
