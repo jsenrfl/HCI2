@@ -57,13 +57,20 @@ For PHP files inside subfolders, adjust the relative path to the includes direct
 
 ```text
 HCI2/
-├── assets/\n│   ├── css/\n│   │   ├── style.css\n│   │   └── auth.css\n│   └── js/\n│       └── app.js\n├── config/
+├── assets/
+│   ├── css/
+│   │   ├── style.css
+│   │   └── auth.css
+│   └── js/
+│       └── app.js
+├── config/
 │   ├── app.php
 │   ├── database.php
 │   └── env.php
 ├── database/
 │   └── summerly.sql
 ├── includes/
+│   ├── auth.php
 │   ├── bootstrap.php
 │   └── functions.php
 ├── uploads/
@@ -73,7 +80,13 @@ HCI2/
 ├── .gitignore
 ├── composer.json
 ├── composer.lock
-├── forgot-password.php\n├── index.php\n├── login.php\n├── logout.php\n├── register.php\n├── reset-password.php\n├── verify-email.php
+├── forgot-password.php
+├── index.php
+├── login.php
+├── logout.php
+├── register.php
+├── reset-password.php
+├── verify-email.php
 └── README.md
 ```
 
