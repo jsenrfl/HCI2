@@ -88,5 +88,13 @@ auth_page_start('Create your account');
     <div class="auth-field"><label for="confirm_password">Confirm password</label><input id="confirm_password" name="confirm_password" type="password" minlength="8" maxlength="72" placeholder="Enter your password again" autocomplete="new-password" required></div>
     <button class="button button-dark auth-submit" type="submit">Create account <span>↗</span></button>
 </form>
-<div class="auth-links"><span>Already have an account?</span><a href="login.php">Log in</a></div>\n<div class="signup-loading" id="signup-loading" aria-hidden="true" role="status" aria-live="polite">\n    <div class="signup-loading-card">\n        <div class="signup-loading-logo"><span class="brand-mark">☼</span><span>summerly</span></div>\n        <div class="signup-spinner" aria-hidden="true"></div>\n        <h2>Getting things ready...</h2>\n        <p>Creating your account and sending your verification code.</p>\n    </div>\n</div>
+<div class="auth-links"><span>Already have an account?</span><a href="login.php">Log in</a></div>
+<div class="signup-loading" id="signup-loading" aria-hidden="true" role="status" aria-live="polite">
+    <div class="signup-loading-card">
+        <div class="signup-loading-logo"><span class="brand-mark">☼</span><span>summerly</span></div>
+        <div class="signup-spinner" aria-hidden="true"></div>
+        <h2>Getting things ready...</h2>
+        <p>Creating your account and sending your verification code.</p>
+    </div>
+</div>
 <?php auth_page_end(); ?>
