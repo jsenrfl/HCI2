@@ -34,6 +34,7 @@ $unread = count(array_filter($notifications, static fn(array $n): bool => !(bool
 <body>
 <?php $activeNav = 'notifications'; require __DIR__ . '/includes/navigation.php'; ?>
 <main class="messaging-wrap">
+<a class="notifications-back-link" href="index.php" onclick="if (document.referrer) { try { if (new URL(document.referrer).origin === location.origin) { history.back(); return false; } } catch (error) {} }">← Back</a>
 <div class="messaging-heading"><span class="eyebrow">A LITTLE UPDATE</span><h1>Your <em>notifications.</em></h1><p>See who's connecting with you on Summerly.</p></div>
 <section class="inbox-panel">
 <div class="inbox-title"><h2>Recent activity</h2><?php if ($unread): ?><form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><button class="text-action" type="submit" name="action" value="read_all">Mark all as read</button></form><?php else: ?><span>All caught up</span><?php endif; ?></div>
