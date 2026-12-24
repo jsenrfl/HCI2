@@ -94,7 +94,7 @@ $pageTitle = 'Discover ideas for your sunny side';
                 <?php endforeach; ?>
             </div>
             <label class="feed-search"><span aria-hidden="true">⌕</span><input type="search" name="q" value="<?= e($search) ?>" placeholder="Search ideas..." aria-label="Search posts"><button type="submit">Search</button>
-                <?php if ($search !== ''): ?><a class="discovery-search-clear" href="index.php<?= $categorySlug !== '' ? '?category=' . urlencode($categorySlug) : '' ?>#inspiration">Clear</a><?php endif; ?></label>
+                <a class="discovery-search-clear" href="index.php<?= $categorySlug !== '' ? '?category=' . urlencode($categorySlug) : '' ?>#inspiration" <?= $search === '' ? 'hidden' : '' ?>>Clear</a></label>
             <?php if ($categorySlug !== ''): ?><input type="hidden" name="category" value="<?= e($categorySlug) ?>"><?php endif; ?>
         </form>
 
