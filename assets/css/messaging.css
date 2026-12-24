@@ -81,3 +81,25 @@
     .message-sending-overlay { transition: none; }
     .message-sending-spinner { animation-duration: 1.8s; }
 }
+
+
+/* Back navigation on the notifications page. */
+.notifications-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 20px;
+    color: var(--sage);
+    font: 600 14px var(--sans);
+    text-decoration: none;
+    transition: color .18s ease, transform .18s ease;
+}
+.notifications-back-link:hover {
+    color: var(--coral);
+    transform: translateX(-3px);
+}
+.notifications-back-link:focus-visible {
+    outline: 2px solid var(--coral);
+    outline-offset: 4px;
+    border-radius: 3px;
+}
