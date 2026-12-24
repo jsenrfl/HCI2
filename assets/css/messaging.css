@@ -129,7 +129,8 @@
 .chat-send-status:empty { display: none; }
 .chat-send-status.is-error { color: #a4473b; }
 .chat-compose button:disabled { opacity: .65; cursor: wait; }
-/* Simple, consistent text-style navigation links. */
+/* Unified style for every "Back to ..." navigation link. */
+.back-link,
 .notification-return-link {
     display: inline-flex;
     align-items: center;
@@ -145,36 +146,13 @@
     text-decoration: none;
     transition: color .18s ease, transform .18s ease;
 }
+.back-link:hover,
 .notification-return-link:hover {
     color: var(--coral);
     transform: translateX(-2px);
 }
+.back-link:focus-visible,
 .notification-return-link:focus-visible {
-    outline: 2px solid var(--coral);
-    outline-offset: 3px;
-}
-
-/* Match the Back to inbox link to the notifications return link. */
-.chat-wrap > .back-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 0;
-    margin: 0 0 20px;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: var(--sage);
-    font: 600 13px var(--sans);
-    line-height: 1.5;
-    text-decoration: none;
-    transition: color .18s ease, transform .18s ease;
-}
-.chat-wrap > .back-link:hover {
-    color: var(--coral);
-    transform: translateX(-2px);
-}
-.chat-wrap > .back-link:focus-visible {
     outline: 2px solid var(--coral);
     outline-offset: 3px;
 }
