@@ -5,8 +5,18 @@ require_once __DIR__ . '/config/app.php';
 require_once __DIR__ . '/includes/functions.php';
 
 if (session_status() !== PHP_SESSION_ACTIVE) {
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'secure' => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
     session_start();
 }
+
+$isLoggedIn = is_logged_in();
 
 $pageTitle = 'Discover ideas for your sunny side';
 ?>
@@ -38,8 +48,16 @@ $pageTitle = 'Discover ideas for your sunny side';
             <a class="nav-link" href="#inspiration">Ideas</a>
         </nav>
         <div class="header-actions">
-            <a class="login-link" href="login.php">Log in</a>
-            <a class="button button-coral button-small" href="register.php">Sign up</a>
+            <?php if ($isLoggedIn): ?>
+                <span class="login-link">Hi, <?= e((string) ($_SESSION['display_name'] ?? $_SESSION['username'] ?? 'there')) ?></span>
+                <form action="logout.php" method="post" class="header-logout-form">
+                    <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                    <button class="button button-coral button-small" type="submit">Log out</button>
+                </form>
+            <?php else: ?>
+                <a class="login-link" href="login.php">Log in</a>
+                <a class="button button-coral button-small" href="register.php">Sign up</a>
+            <?php endif; ?>
         </div>
     </header>
 
