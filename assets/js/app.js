@@ -114,26 +114,81 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 
-// Keep Discover search and category results in view after the page reloads.
+// Update Discover results in place so searching never reloads the page or jumps to the top.
 document.addEventListener('DOMContentLoaded', () => {
-    const discoveryForm = document.querySelector('.discovery-form');
-    const inspirationSection = document.querySelector('#inspiration');
-    const params = new URLSearchParams(window.location.search);
+    const form = document.querySelector('.discovery-form');
+    const results = document.querySelector('#discovery-results');
+    if (!form || !results) return;
 
-    if (!discoveryForm || !inspirationSection || (!params.has('q') && !params.has('category'))) return;
+    let activeRequest = 0;
 
-    const scrollToResults = () => {
-        const sectionTop = inspirationSection.getBoundingClientRect().top + window.scrollY;
-        window.scrollTo({ top: Math.max(0, sectionTop - 18), behavior: 'instant' });
+    const loadResults = async (url, updateAddress = true) => {
+        const requestId = ++activeRequest;
+        const submitButton = form.querySelector('button[type="submit"]');
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.setAttribute('aria-busy', 'true');
+        }
+        form.setAttribute('aria-busy', 'true');
+
+        try {
+            const response = await fetch(url, {
+                method: 'GET',
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' },
+                credentials: 'same-origin'
+            });
+            if (!response.ok) throw new Error('Search could not be completed.');
+            const html = await response.text();
+            const nextDocument = new DOMParser().parseFromString(html, 'text/html');
+            const nextResults = nextDocument.querySelector('#discovery-results');
+            if (!nextResults) throw new Error('Search results were not found.');
+
+            if (requestId !== activeRequest) return;
+
+            results.classList.add('is-updating');
+            results.innerHTML = nextResults.innerHTML;
+            if (updateAddress) {
+                history.pushState({ discovery: true }, '', url);
+            }
+
+            requestAnimationFrame(() => {
+                results.classList.remove('is-updating');
+            });
+        } catch (error) {
+            if (requestId === activeRequest) {
+                // A normal navigation is a safe fallback if the request fails.
+                window.location.href = url;
+            }
+        } finally {
+            if (requestId === activeRequest) {
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    submitButton.removeAttribute('aria-busy');
+                }
+                form.removeAttribute('aria-busy');
+            }
+        }
     };
 
-    // Wait until layout and page assets have settled so the hero cannot
-    // push the search results back down after the initial scroll.
-    if (document.readyState === 'complete') {
-        requestAnimationFrame(() => requestAnimationFrame(scrollToResults));
-    } else {
-        window.addEventListener('load', () => {
-            requestAnimationFrame(() => requestAnimationFrame(scrollToResults));
-        }, { once: true });
-    }
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const url = new URL(form.action, window.location.href);
+        new FormData(form).forEach((value, key) => {
+            if (String(value).trim() !== '') url.searchParams.set(key, value);
+            else url.searchParams.delete(key);
+        });
+        loadResults(url.pathname + url.search + '#inspiration');
+    });
+
+    form.querySelectorAll('.category-chip').forEach((link) => {
+        link.addEventListener('click', (event) => {
+            event.preventDefault();
+            loadResults(link.getAttribute('href'));
+        });
+    });
+
+    window.addEventListener('popstate', () => {
+        const url = window.location.pathname + window.location.search + '#inspiration';
+        loadResults(url, false);
+    });
 });
