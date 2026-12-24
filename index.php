@@ -83,7 +83,7 @@ $pageTitle = 'Discover ideas for your sunny side';
     <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-navigation"><span></span><span></span><span></span></button>
     <nav class="main-navigation" id="main-navigation" aria-label="Main navigation">
         <a class="nav-link active" href="index.php">Discover</a>
-        <?php if ($isLoggedIn): ?><a class="nav-link" href="following.php">Following</a><a class="nav-link" href="boards.php">My boards</a><?php endif; ?>
+        <?php if ($isLoggedIn): ?><a class="nav-link" href="following.php">Following</a><a class="nav-link" href="boards.php">My boards</a><a class="nav-link" href="messages.php">Messages</a><a class="nav-link" href="notifications.php">Notifications</a><?php endif; ?>
     </nav>
     <div class="header-actions">
         <?php if ($isLoggedIn): ?>
