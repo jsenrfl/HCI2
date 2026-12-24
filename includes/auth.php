@@ -156,7 +156,7 @@ function auth_page_end(): void
     ?>
         </section>
     </main>
-    <footer class="auth-footer">© <?= date('Y') ?> Summerly · Made for sunny minds.</footer>
+    <footer class="auth-footer">© 2026 Summerly. Made for sunny minds.</footer>
     <script src="assets/js/app.js" defer></script>
     </body>
     </html>
