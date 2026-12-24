@@ -134,3 +134,63 @@
     }
 }
 
+/* Match the Discover content width and compact search layout on Following. */
+.following-wrap {
+    width: min(1380px, 87.6%);
+    max-width: 1380px;
+}
+.following-people-search {
+    width: 205px;
+    max-width: 205px;
+    height: 39px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 0 0 29px auto;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 30px;
+    background: transparent;
+    color: var(--sage);
+}
+.following-people-search input {
+    width: 100%;
+    min-width: 0;
+    flex: 1 1 auto;
+    padding: 0;
+    font: 400 11px var(--sans);
+}
+.following-people-search button {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--sage);
+    color: #fff;
+    font: 700 10px var(--sans);
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .18s ease, transform .18s ease;
+}
+.following-people-search button:hover {
+    background: var(--coral);
+    transform: translateY(-1px);
+}
+.following-people-search button:focus-visible {
+    outline: 2px solid var(--coral);
+    outline-offset: 3px;
+}
+@media(max-width: 650px) {
+    .following-wrap {
+        width: 90%;
+    }
+    .following-people-search {
+        width: 100%;
+        max-width: 100%;
+        margin-left: auto;
+    }
+}
+
