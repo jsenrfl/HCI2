@@ -277,3 +277,34 @@ html{
         font-size: 15px;
     }
 }
+
+
+/* Match the footer Summerly wordmark to the header brand exactly. */
+.site-footer .brand.brand-footer {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--sage);
+    font-family: var(--serif);
+    font-size: 27px;
+    font-weight: 700;
+    letter-spacing: -1.2px;
+    line-height: 1;
+    white-space: nowrap;
+}
+.site-footer .brand.brand-footer .brand-mark {
+    width: 31px;
+    height: 31px;
+    flex: 0 0 31px;
+    display: grid;
+    place-items: center;
+    color: var(--coral);
+    font-family: var(--sans);
+    font-size: 26px;
+    line-height: 1;
+}
+@media (max-width: 650px) {
+    .site-footer .brand.brand-footer {
+        font-size: 27px;
+    }
+}
