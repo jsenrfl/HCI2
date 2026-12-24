@@ -7,6 +7,6 @@ return [
     'name' => getenv('APP_NAME') ?: 'Summerly',
     'environment' => getenv('APP_ENV') ?: 'local',
     'debug' => filter_var(getenv('APP_DEBUG') ?: 'false', FILTER_VALIDATE_BOOLEAN),
-    'url' => rtrim(getenv('APP_URL') ?: 'http://localhost/HCI2', '/'),
+    'url' => rtrim(getenv('APP_URL') ?: 'http://localhost/myproject', '/'),
     'timezone' => 'Asia/Manila',
 ];
