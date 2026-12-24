@@ -16,3 +16,6 @@
 @media(max-width:370px){.header-actions{gap:8px}.login-link{display:none}.masonry-grid{columns:1}.idea-image,.idea-image.image-tall,.idea-image.image-short{height:260px}}
 
 .idea-card[hidden]{display:none!important}
+
+.header-logout-form{margin:0;display:inline-flex}
+.header-logout-form button{font:inherit;cursor:pointer}
