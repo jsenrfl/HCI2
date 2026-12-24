@@ -1,7 +1,17 @@
 /vendor/
 /.env
+/.env.*
+!/.env.example
 composer.phar
 composer-setup.php
 .DS_Store
 send_email.php
 config.php
+/uploads/*
+!/uploads/.htaccess
+!/uploads/avatars/
+!/uploads/posts/
+/uploads/avatars/*
+!/uploads/avatars/.gitkeep
+/uploads/posts/*
+!/uploads/posts/.gitkeep
