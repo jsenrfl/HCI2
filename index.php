@@ -66,11 +66,11 @@ $pageTitle = 'Discover ideas for your sunny side';
     <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-navigation"><span></span><span></span><span></span></button>
     <nav class="main-navigation" id="main-navigation" aria-label="Main navigation">
         <a class="nav-link active" href="index.php">Discover</a>
-        <?php if ($isLoggedIn): ?><a class="nav-link" href="boards.php">My boards</a><?php endif; ?>
+        <?php if ($isLoggedIn): ?><a class="nav-link" href="following.php">Following</a><a class="nav-link" href="boards.php">My boards</a><?php endif; ?>
     </nav>
     <div class="header-actions">
         <?php if ($isLoggedIn): ?>
-            <span class="login-link">Hi, <?= e((string) ($_SESSION['display_name'] ?? $_SESSION['username'] ?? 'there')) ?></span>
+            <a class="login-link" href="profile.php?username=<?= urlencode((string) $_SESSION['username']) ?>">My profile</a>
             <a class="button button-dark button-small" href="create-post.php">＋ Create</a>
             <form action="logout.php" method="post" class="header-logout-form"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><button class="button button-coral button-small" type="submit">Log out</button></form>
         <?php else: ?>
@@ -128,7 +128,7 @@ $pageTitle = 'Discover ideas for your sunny side';
                             </form>
                         <?php elseif (!$isLoggedIn): ?><a class="save-button save-link" href="login.php" aria-label="Log in to save">♡</a><?php endif; ?>
                     </div>
-                    <div class="idea-meta"><div><span class="idea-category"><?= e(strtoupper($post['category_name'] ?: 'INSPIRATION')) ?></span><h3><a href="view-post.php?id=<?= (int) $post['id'] ?>"><?= e($post['title']) ?></a></h3><span class="post-card-author">by <?= e($post['display_name']) ?></span></div><a class="idea-more" href="view-post.php?id=<?= (int) $post['id'] ?>" aria-label="View post">↗</a></div>
+                    <div class="idea-meta"><div><span class="idea-category"><?= e(strtoupper($post['category_name'] ?: 'INSPIRATION')) ?></span><h3><a href="view-post.php?id=<?= (int) $post['id'] ?>"><?= e($post['title']) ?></a></h3><span class="post-card-author">by <a href="profile.php?username=<?= urlencode($post['username']) ?>"><?= e($post['display_name']) ?></a></span></div><a class="idea-more" href="view-post.php?id=<?= (int) $post['id'] ?>" aria-label="View post">↗</a></div>
                 </article>
             <?php endforeach; ?>
         </div>
