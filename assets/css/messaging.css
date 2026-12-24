@@ -103,3 +103,17 @@
     outline-offset: 4px;
     border-radius: 3px;
 }
+
+ 
+/* Return link shown when opening a page from a notification. */
+.notification-return-link {
+    display: inline-flex;
+    align-items: center;
+    margin: 0 0 20px;
+    color: var(--sage);
+    font: 600 14px var(--sans);
+    text-decoration: none;
+    transition: color .18s ease, transform .18s ease;
+}
+.notification-return-link:hover { color: var(--coral); transform: translateX(-3px); }
+.notification-return-link:focus-visible { outline: 2px solid var(--coral); outline-offset: 4px; border-radius: 3px; }
