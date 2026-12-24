@@ -129,31 +129,52 @@
 .chat-send-status:empty { display: none; }
 .chat-send-status.is-error { color: #a4473b; }
 .chat-compose button:disabled { opacity: .65; cursor: wait; }
-
-/* Shared Summerly styling for returning to the notifications list. */
+/* Simple, consistent text-style navigation links. */
 .notification-return-link {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    min-height: 40px;
+    min-height: 0;
     margin: 0 0 20px;
-    padding: 0 16px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: #fffdf8;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
     color: var(--sage);
     font: 600 13px var(--sans);
-    line-height: 1;
+    line-height: 1.5;
     text-decoration: none;
-    transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+    transition: color .18s ease, transform .18s ease;
 }
 .notification-return-link:hover {
-    border-color: var(--peach);
-    background: #fff8ef;
     color: var(--coral);
     transform: translateX(-2px);
 }
 .notification-return-link:focus-visible {
+    outline: 2px solid var(--coral);
+    outline-offset: 3px;
+}
+
+/* Match the Back to inbox link to the notifications return link. */
+.chat-wrap > .back-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 0;
+    margin: 0 0 20px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--sage);
+    font: 600 13px var(--sans);
+    line-height: 1.5;
+    text-decoration: none;
+    transition: color .18s ease, transform .18s ease;
+}
+.chat-wrap > .back-link:hover {
+    color: var(--coral);
+    transform: translateX(-2px);
+}
+.chat-wrap > .back-link:focus-visible {
     outline: 2px solid var(--coral);
     outline-offset: 3px;
 }
