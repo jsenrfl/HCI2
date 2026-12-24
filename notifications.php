@@ -34,7 +34,6 @@ $unread = count(array_filter($notifications, static fn(array $n): bool => !(bool
 <body>
 <?php $activeNav = 'notifications'; require __DIR__ . '/includes/navigation.php'; ?>
 <main class="messaging-wrap">
-<a class="notifications-back-link" href="index.php" onclick="if (document.referrer) { try { if (new URL(document.referrer).origin === location.origin) { history.back(); return false; } } catch (error) {} }">← Back</a>
 <div class="messaging-heading"><span class="eyebrow">A LITTLE UPDATE</span><h1>Your <em>notifications.</em></h1><p>See who's connecting with you on Summerly.</p></div>
 <section class="inbox-panel">
 <div class="inbox-title"><h2>Recent activity</h2><?php if ($unread): ?><form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><button class="text-action" type="submit" name="action" value="read_all">Mark all as read</button></form><?php else: ?><span>All caught up</span><?php endif; ?></div>
@@ -43,11 +42,11 @@ $unread = count(array_filter($notifications, static fn(array $n): bool => !(bool
 <?php foreach ($notifications as $notification):
     $target = 'index.php';
     if ($notification['reference_type'] === 'user' && $notification['actor_username']) {
-        $target = 'profile.php?username=' . urlencode((string) $notification['actor_username']);
+        $target = 'profile.php?username=' . urlencode((string) $notification['actor_username']) . '&from=notifications';
     } elseif ($notification['reference_type'] === 'conversation' && $notification['reference_id']) {
-        $target = 'conversation.php?id=' . (int) $notification['reference_id'];
+        $target = 'conversation.php?id=' . (int) $notification['reference_id'] . '&from=notifications';
     } elseif ($notification['reference_type'] === 'post' && $notification['reference_id']) {
-        $target = 'view-post.php?id=' . (int) $notification['reference_id'];
+        $target = 'view-post.php?id=' . (int) $notification['reference_id'] . '&from=notifications';
     }
 ?>
 <div class="notification-row <?= $notification['is_read'] ? '' : 'notification-unread' ?>"><span class="notification-avatar"><?php if ($notification['actor_avatar']): ?><img src="<?= e($notification['actor_avatar']) ?>" alt=""><?php else: ?><?= e(mb_strtoupper(mb_substr((string) ($notification['actor_name'] ?? 'S'), 0, 1))) ?><?php endif; ?></span><div class="notification-copy"><a href="<?= e($target) ?>"><strong><?= e((string) ($notification['actor_name'] ?? 'Someone')) ?></strong> <?= e($notification['message']) ?></a><time><?= e(date('M j, Y · g:i A', strtotime((string) $notification['created_at']))) ?></time></div><?php if (!$notification['is_read']): ?><form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="notification_id" value="<?= (int) $notification['id'] ?>"><button class="text-action" type="submit" name="action" value="read_one">Mark read</button></form><?php else: ?><span class="notification-action-placeholder" aria-hidden="true"></span><?php endif; ?></div>
