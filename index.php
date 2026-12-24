@@ -44,24 +44,6 @@ $feedStmt = $pdo->prepare($sql);
 $feedStmt->execute($feedParams);
 $posts = $feedStmt->fetchAll();
 
-$people = [];
-if ($search !== '') {
-    $peopleStmt = $pdo->prepare(
-        'SELECT u.id, u.username, u.display_name, u.bio, u.avatar_path,
-                EXISTS(SELECT 1 FROM follows f WHERE f.follower_id = ? AND f.followed_id = u.id) AS is_following
-         FROM users u
-         WHERE u.account_status = "active"
-           AND (u.username LIKE ? OR u.display_name LIKE ?)
-         ORDER BY
-           CASE WHEN u.username = ? THEN 0 WHEN u.display_name = ? THEN 1 ELSE 2 END,
-           u.display_name ASC
-         LIMIT 12'
-    );
-    $term = '%' . $search . '%';
-    $peopleStmt->execute([$userId, $term, $term, $search, $search]);
-    $people = $peopleStmt->fetchAll();
-}
-
 $pageTitle = 'Discover ideas for your sunny side';
 ?>
 <!DOCTYPE html>
@@ -111,58 +93,9 @@ $pageTitle = 'Discover ideas for your sunny side';
                     <a class="category-chip <?= $categorySlug === $category['slug'] ? 'active' : '' ?>" href="index.php?category=<?= urlencode($category['slug']) ?><?= $search !== '' ? '&q=' . urlencode($search) : '' ?>"><?= e($category['name']) ?></a>
                 <?php endforeach; ?>
             </div>
-            <label class="feed-search"><span aria-hidden="true">⌕</span><input type="search" name="q" value="<?= e($search) ?>" placeholder="Search ideas or people..." aria-label="Search posts and people"><button type="submit">Search</button></label>
+            <label class="feed-search"><span aria-hidden="true">⌕</span><input type="search" name="q" value="<?= e($search) ?>" placeholder="Search ideas..." aria-label="Search posts"><button type="submit">Search</button></label>
             <?php if ($categorySlug !== ''): ?><input type="hidden" name="category" value="<?= e($categorySlug) ?>"><?php endif; ?>
         </form>
-
-        <?php if ($search !== ''): ?>
-            <section class="search-people-section" aria-labelledby="people-results-heading">
-                <div class="search-results-heading">
-                    <div>
-                        <span class="eyebrow">FIND YOUR PEOPLE</span>
-                        <h2 id="people-results-heading">People <em>you may know.</em></h2>
-                    </div>
-                    <span class="search-result-count"><?= count($people) ?> <?= count($people) === 1 ? 'person' : 'people' ?></span>
-                </div>
-                <?php if ($people): ?>
-                    <div class="search-people-grid">
-                        <?php foreach ($people as $person): ?>
-                            <article class="search-person-card">
-                                <a class="search-person-profile" href="profile.php?username=<?= urlencode($person['username']) ?>">
-                                    <span class="search-person-avatar">
-                                        <?php if (!empty($person['avatar_path'])): ?>
-                                            <img src="<?= e($person['avatar_path']) ?>" alt="">
-                                        <?php else: ?>
-                                            <?= e(mb_strtoupper(mb_substr($person['display_name'], 0, 1))) ?>
-                                        <?php endif; ?>
-                                    </span>
-                                    <span class="search-person-info">
-                                        <strong><?= e($person['display_name']) ?></strong>
-                                        <small>@<?= e($person['username']) ?></small>
-                                        <?php if (!empty($person['bio'])): ?><span class="search-person-bio"><?= e($person['bio']) ?></span><?php endif; ?>
-                                    </span>
-                                    <span class="search-person-arrow" aria-hidden="true">↗</span>
-                                </a>
-                                <?php if ($isLoggedIn && (int) $person['id'] !== $userId): ?>
-                                    <form class="search-person-follow" action="follow.php" method="post">
-                                        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-                                        <input type="hidden" name="user_id" value="<?= (int) $person['id'] ?>">
-                                        <input type="hidden" name="return_to" value="<?= e('index.php?' . http_build_query($_GET)) ?>">
-                                        <button class="button <?= $person['is_following'] ? 'button-outline' : 'button-coral' ?>" type="submit" name="action" value="<?= $person['is_following'] ? 'unfollow' : 'follow' ?>"><?= $person['is_following'] ? 'Following ✓' : 'Follow +' ?></button>
-                                    </form>
-                                <?php elseif ($isLoggedIn): ?>
-                                    <span class="search-person-you">You</span>
-                                <?php else: ?>
-                                    <a class="search-person-follow-link" href="login.php">Log in to follow</a>
-                                <?php endif; ?>
-                            </article>
-                        <?php endforeach; ?>
-                    </div>
-                <?php else: ?>
-                    <p class="search-people-empty">No people matched “<?= e($search) ?>”. Try another name or username.</p>
-                <?php endif; ?>
-            </section>
-        <?php endif; ?>
 
         <div class="search-results-heading post-results-heading">
             <div>
