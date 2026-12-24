@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap');
 :root{--cream:#FFF9EF;--peach:#F5C6A5;--coral:#E98B72;--sunshine:#EBCB76;--sage:#526B59;--ink:#27352B;--muted:#788078;--line:rgba(39,53,43,.12);--serif:"Playfair Display",Georgia,serif;--sans:"DM Sans",Arial,sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}button,input{font:inherit}button{cursor:pointer}img{display:block;width:100%}
 .site-header{height:82px;padding:0 6.2%;display:flex;align-items:center;gap:52px;background:rgba(255,249,239,.94);border-bottom:1px solid rgba(39,53,43,.07);position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
