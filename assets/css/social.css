@@ -60,3 +60,12 @@
 .following-search-clear{color:var(--sage);font-size:12px;font-weight:700;text-decoration:none}
 .following-search-clear:hover{color:var(--coral)}
 .following-search-results{max-width:900px;margin:0 auto 38px}
+
+
+/* Keep the Following people-search controls in one horizontal row. */
+.following-people-search{display:flex!important;flex-flow:row nowrap!important;align-items:center!important;}
+.following-people-search>span{flex:0 0 auto;}
+.following-people-search input{display:block!important;flex:1 1 auto!important;width:0!important;min-width:0!important;}
+.following-people-search button{display:inline-flex!important;flex:0 0 auto!important;align-items:center;justify-content:center;white-space:nowrap;margin:0!important;}
+.following-people-search .following-search-clear{flex:0 0 auto;white-space:nowrap;}
+@media(max-width:420px){.following-people-search{gap:7px;padding:9px 10px}.following-people-search button{padding:7px 10px;font-size:11px}}
