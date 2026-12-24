@@ -147,6 +147,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
             results.classList.add('is-updating');
             results.innerHTML = nextResults.innerHTML;
+
+            // Keep the search controls in sync with the results without replacing the page.
+            const nextUrl = new URL(url, window.location.href);
+            const searchInput = form.querySelector('input[name="q"]');
+            const clearLink = form.querySelector('.discovery-search-clear');
+            if (searchInput) searchInput.value = nextUrl.searchParams.get('q') || '';
+            if (clearLink) {
+                const clearUrl = new URL(nextUrl.href);
+                clearUrl.searchParams.delete('q');
+                clearUrl.hash = 'inspiration';
+                clearLink.href = clearUrl.pathname + clearUrl.search + clearUrl.hash;
+                clearLink.hidden = !nextUrl.searchParams.get('q');
+            }
+
             if (updateAddress) {
                 history.pushState({ discovery: true }, '', url);
             }
@@ -169,6 +183,15 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
     };
+
+    // Clear the keyword through the same AJAX flow as Search, preserving scroll position.
+    form.addEventListener('click', (event) => {
+        const clearLink = event.target.closest('.discovery-search-clear');
+        if (!clearLink || clearLink.hidden) return;
+        event.preventDefault();
+        const url = new URL(clearLink.href, window.location.href);
+        loadResults(url.pathname + url.search + '#inspiration');
+    });
 
     form.addEventListener('submit', (event) => {
         event.preventDefault();
