@@ -39,6 +39,7 @@ if ($search !== '') {
     <input type="search" name="q" value="<?= e($search) ?>" placeholder="Search people..." aria-label="Search people to follow">
     <button type="submit">Search</button>
 </form>
+<div id="following-search-results" aria-live="polite">
 <?php if ($search !== ''): ?>
 <section class="search-people-section following-search-results" aria-labelledby="people-results-heading">
     <div class="search-results-heading">
@@ -68,6 +69,7 @@ if ($search !== '') {
     <?php else: ?><p class="search-people-empty">No people matched “<?= e($search) ?>”. Try another name or username.</p><?php endif; ?>
 </section>
 <?php endif; ?>
+</div>
 <div class="masonry-grid">
 <?php foreach ($posts as $post): ?><article class="idea-card"><div class="idea-image"><a href="view-post.php?id=<?= (int) $post['id'] ?>&amp;from=following"><img src="<?= e($post['image_path']) ?>" alt="<?= e($post['title']) ?>" loading="lazy"></a><?php if ((int) $post['user_id'] !== $userId): ?><form class="feed-save-form" action="save-post.php" method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="post_id" value="<?= (int) $post['id'] ?>"><input type="hidden" name="return_to" value="following.php"><button class="save-button" type="submit" name="action" value="<?= $post['is_saved'] ? 'unsave' : 'save' ?>" aria-label="Save idea"><?= $post['is_saved'] ? '♥' : '♡' ?></button></form><?php endif; ?></div><div class="idea-meta"><div><span class="idea-category"><?= e(strtoupper($post['category_name'] ?: 'INSPIRATION')) ?></span><h3><a href="view-post.php?id=<?= (int) $post['id'] ?>&amp;from=following"><?= e($post['title']) ?></a></h3><span class="post-card-author">by <a href="profile.php?username=<?= urlencode($post['username']) ?>"><?= e($post['display_name']) ?></a></span></div></div></article><?php endforeach; ?>
 </div><?php if (!$posts): ?><div class="social-empty"><span>☼</span><h2>Your circle is just getting started.</h2><p>Follow creators whose ideas you love, and their latest public posts will appear here.</p><a class="button button-dark" href="index.php#inspiration">Find people to follow</a></div><?php endif; ?></main><script src="assets/js/app.js" defer></script>
