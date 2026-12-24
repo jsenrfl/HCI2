@@ -26,3 +26,12 @@
 .search-people-empty{padding:17px 18px;border:1px dashed var(--line);border-radius:9px;color:var(--muted);font-size:11px}
 .post-results-heading{margin-top:38px}
 @media(max-width:650px){.search-results-heading{margin-top:25px}.search-people-grid{grid-template-columns:1fr}.search-person-card{padding:12px}.post-results-heading{margin-top:30px}}
+
+
+/* Consistent readable text sizing across discovery, search, and post pages. */
+.post-description, .post-content, .post-details, .post-author,
+.post-card-author, .post-meta, .post-tags, .search-result-count,
+.search-person-info strong, .search-person-info small,
+.search-person-bio, .search-people-empty {
+    font-size: 14px;
+}
