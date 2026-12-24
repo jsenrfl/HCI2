@@ -102,3 +102,35 @@
         margin-right: 0;
     }
 }
+
+/* Compact Following search button, aligned to the far right like Discover. */
+.following-people-search {
+    width: min(520px, 100%);
+    height: 39px;
+    box-sizing: border-box;
+    margin: 0 0 28px;
+    padding: 0 10px 0 12px;
+    gap: 8px;
+}
+.following-people-search button {
+    flex: 0 0 auto;
+    margin-left: auto !important;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    line-height: 1.2;
+}
+.following-people-search .following-search-clear {
+    order: 2;
+    font-size: 10px;
+}
+.following-people-search button {
+    order: 3;
+}
+@media(max-width: 650px) {
+    .following-people-search {
+        width: 100%;
+        margin: 0 0 28px;
+    }
+}
+
