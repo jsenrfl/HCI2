@@ -127,7 +127,7 @@ $pageTitle = 'Discover ideas for your sunny side';
                     <a class="category-chip <?= $categorySlug === $category['slug'] ? 'active' : '' ?>" href="index.php?category=<?= urlencode($category['slug']) ?><?= $search !== '' ? '&q=' . urlencode($search) : '' ?>"><?= e($category['name']) ?></a>
                 <?php endforeach; ?>
             </div>
-            <label class="feed-search"><span aria-hidden="true">⌕</span><input type="search" name="q" value="<?= e($search) ?>" placeholder="Find an idea..." aria-label="Search posts"><button type="submit">Search</button></label>
+            <label class="feed-search"><span aria-hidden="true">⌕</span><input type="search" name="q" value="<?= e($search) ?>" placeholder="Search ideas or people..." aria-label="Search posts and people"><button type="submit">Search</button></label>
             <?php if ($categorySlug !== ''): ?><input type="hidden" name="category" value="<?= e($categorySlug) ?>"><?php endif; ?>
         </form>
 
