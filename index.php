@@ -28,7 +28,6 @@ if ($search !== '') {
 
 $sql = 'SELECT p.id, p.user_id, p.title, p.description, p.image_path, p.created_at,
                u.username, u.display_name, c.name AS category_name, c.slug AS category_slug,
-               GROUP_CONCAT(DISTINCT t.name ORDER BY t.name SEPARATOR " ") AS tag_names,
                EXISTS(
                    SELECT 1 FROM board_posts bp JOIN boards b ON b.id = bp.board_id
                    WHERE bp.post_id = p.id AND b.user_id = ?
@@ -36,10 +35,7 @@ $sql = 'SELECT p.id, p.user_id, p.title, p.description, p.image_path, p.created_
         FROM posts p
         JOIN users u ON u.id = p.user_id
         LEFT JOIN categories c ON c.id = p.category_id
-        LEFT JOIN post_tags pt ON pt.post_id = p.id
-        LEFT JOIN tags t ON t.id = pt.tag_id
         WHERE ' . implode(' AND ', $where) . '
-        GROUP BY p.id
         ORDER BY p.created_at DESC
         LIMIT 60';
 
