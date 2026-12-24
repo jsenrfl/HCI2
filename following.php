@@ -36,10 +36,8 @@ if ($search !== '') {
 <?php $activeNav = 'following'; require __DIR__ . '/includes/navigation.php'; ?>
 <main class="following-wrap"><div class="editor-heading"><span class="eyebrow">YOUR COMMUNITY, IN ONE PLACE</span><h1>Fresh from your <em>circle.</em></h1><p>New ideas shared by the people you follow.</p></div>
 <form id="following-people-search" class="following-people-search feed-search" method="get" action="following.php" role="search">
-    <span aria-hidden="true">⌕</span>
-    <input type="search" name="q" value="<?= e($search) ?>" placeholder="Search people by name or username..." aria-label="Search people to follow">
+    <input type="search" name="q" value="<?= e($search) ?>" placeholder="Search people..." aria-label="Search people to follow">
     <button type="submit">Search</button>
-    <?php if ($search !== ''): ?><a class="following-search-clear" href="following.php">Clear</a><?php endif; ?>
 </form>
 <?php if ($search !== ''): ?>
 <section class="search-people-section following-search-results" aria-labelledby="people-results-heading">
