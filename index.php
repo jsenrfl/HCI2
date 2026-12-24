@@ -179,7 +179,7 @@ $pageTitle = 'Discover ideas for your sunny side';
     </section>
     <section class="join-banner"><div class="join-sun" aria-hidden="true">☼</div><div><span class="eyebrow">A LITTLE SPACE FOR BIG IDEAS</span><h2>Your next favorite thing<br>is waiting to be found.</h2></div><a class="button button-light" href="<?= $isLoggedIn ? 'create-post.php' : 'register.php' ?>"><?= $isLoggedIn ? 'Share an idea' : 'Make it yours' ?> <span aria-hidden="true">↗</span></a></section>
 </main>
-<footer class="site-footer"><a class="brand brand-footer" href="index.php"><span class="brand-mark">☼</span><span>summerly</span></a><p>A place to collect inspiration, discover ideas, and share your world.</p><span class="footer-copy">© <?= date('Y') ?> Summerly. Made for sunny minds.</span></footer>
+<footer class="site-footer"><a class="brand brand-footer" href="index.php"><span class="brand-mark">☼</span><span>summerly</span></a><p>A place to collect inspiration, discover ideas, and share your world.</p><span class="footer-copy">© 2026 Summerly. Made for sunny minds.</span></footer>
 <script src="assets/js/app.js"></script>
 </body>
 </html>
