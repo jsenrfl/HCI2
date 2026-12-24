@@ -308,3 +308,48 @@ html{
         font-size: 27px;
     }
 }
+
+
+/* Improve readability across page content without changing the shared header. */
+body {
+    font-size: 16px;
+}
+main p {
+    font-size: 15px;
+}
+.hero-copy > p {
+    font-size: 16px;
+}
+.section-heading > p {
+    font-size: 14px;
+}
+.category-chip {
+    font-size: 12px;
+}
+.feed-search input {
+    font-size: 13px;
+}
+.idea-category {
+    font-size: 9px;
+}
+.idea-meta h3 {
+    font-size: 17px;
+}
+.post-card-author {
+    font-size: 13px;
+}
+.empty-state {
+    font-size: 15px;
+}
+.site-footer p,
+.site-footer .footer-copy {
+    font-size: 12px;
+}
+@media (max-width: 650px) {
+    .idea-meta h3 {
+        font-size: 15px;
+    }
+    .section-heading > p {
+        font-size: 14px;
+    }
+}
