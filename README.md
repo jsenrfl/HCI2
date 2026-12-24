@@ -60,7 +60,8 @@ HCI2/
 ├── assets/
 │   ├── css/
 │   │   ├── style.css
-│   │   └── auth.css
+│   │   ├── auth.css
+│   │   └── posts.css
 │   └── js/
 │       └── app.js
 ├── config/
@@ -106,11 +107,6 @@ HCI2/
 - Validate uploaded image type, size, and content on the server before saving it.
 - Verification and password-reset codes should be stored as hashes and expire.
 - The upload directory blocks PHP script execution. Keep uploaded files limited to approved image formats.
-
-## Current phase
-
-Phase 1 establishes the database schema, configuration, shared bootstrap, and reusable helpers. Feature pages and workflows will be implemented in later phases.
-
 
 ## Phase 3: Authentication setup
 
