@@ -57,7 +57,7 @@ For PHP files inside subfolders, adjust the relative path to the includes direct
 
 ```text
 HCI2/
-├── assets/\n│   ├── css/\n│   │   └── style.css\n│   └── js/\n│       └── app.js\n├── config/
+├── assets/\n│   ├── css/\n│   │   ├── style.css\n│   │   └── auth.css\n│   └── js/\n│       └── app.js\n├── config/
 │   ├── app.php
 │   ├── database.php
 │   └── env.php
@@ -73,7 +73,7 @@ HCI2/
 ├── .gitignore
 ├── composer.json
 ├── composer.lock
-├── index.php
+├── forgot-password.php\n├── index.php\n├── login.php\n├── logout.php\n├── register.php\n├── reset-password.php\n├── verify-email.php
 └── README.md
 ```
 
@@ -90,3 +90,25 @@ HCI2/
 ## Current phase
 
 Phase 1 establishes the database schema, configuration, shared bootstrap, and reusable helpers. Feature pages and workflows will be implemented in later phases.
+
+
+## Phase 3: Authentication setup
+
+1. Pull the latest project files from GitHub.
+2. From the project root, run `composer install` so PHPMailer is available in `vendor/`.
+3. Copy `.env.example` to `.env` if you have not already done so.
+4. Keep your existing database settings and fill in the SMTP settings in `.env`. Never commit `.env` or share your SMTP password.
+5. For Gmail, use an app password where required by Google; do not use your normal Google account password.
+6. Make sure the `summerly_db` database from Phase 1 has been imported. Do not re-import `database/summerly.sql` into a database that already contains data because the script drops and recreates its tables.
+7. Open `http://localhost/HCI2/register.php` to create a test account.
+
+SMTP environment variables:
+- `MAIL_HOST`
+- `MAIL_PORT`
+- `MAIL_ENCRYPTION` (`tls` for port 587 or `ssl` for port 465)
+- `MAIL_USERNAME`
+- `MAIL_PASSWORD`
+- `MAIL_FROM_ADDRESS`
+- `MAIL_FROM_NAME`
+
+Email delivery requires a working SMTP account and the PHPMailer Composer dependency. If sending fails, check the PHP/Apache error log and your SMTP settings.
