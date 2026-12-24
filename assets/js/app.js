@@ -112,3 +112,28 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 });
+
+
+// Keep Discover search and category results in view after the page reloads.
+document.addEventListener('DOMContentLoaded', () => {
+    const discoveryForm = document.querySelector('.discovery-form');
+    const inspirationSection = document.querySelector('#inspiration');
+    const params = new URLSearchParams(window.location.search);
+
+    if (!discoveryForm || !inspirationSection || (!params.has('q') && !params.has('category'))) return;
+
+    const scrollToResults = () => {
+        const sectionTop = inspirationSection.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top: Math.max(0, sectionTop - 18), behavior: 'instant' });
+    };
+
+    // Wait until layout and page assets have settled so the hero cannot
+    // push the search results back down after the initial scroll.
+    if (document.readyState === 'complete') {
+        requestAnimationFrame(() => requestAnimationFrame(scrollToResults));
+    } else {
+        window.addEventListener('load', () => {
+            requestAnimationFrame(() => requestAnimationFrame(scrollToResults));
+        }, { once: true });
+    }
+});
