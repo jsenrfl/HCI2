@@ -57,3 +57,47 @@
     .site-header .header-actions{gap:7px}
     .site-header .button-small{min-height:36px;padding:0 11px;font-size:11px}
 }
+
+/* Keep the same Summerly brand typography on every page. */
+.site-header .brand{
+    font-family:var(--serif);
+    font-size:27px;
+    font-weight:700;
+    letter-spacing:-1.2px;
+    gap:9px;
+}
+.site-header .brand-mark{
+    width:31px;
+    height:31px;
+    flex:0 0 31px;
+}
+.site-header .nav-link{
+    font-family:var(--sans);
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:0;
+}
+.site-header .nav-link.active{
+    color:var(--sage);
+}
+.site-header .nav-link.active:after{
+    bottom:-31px;
+    height:3px;
+}
+.notification-row > form,
+.notification-action-placeholder{
+    flex:0 0 84px;
+    width:84px;
+    min-width:84px;
+    text-align:right;
+}
+.notification-row > form .text-action{
+    white-space:nowrap;
+}
+@media(max-width:820px){
+    .site-header .brand{font-size:27px}
+    .site-header .nav-link{font-size:14px}
+    .site-header .nav-link.active:after{display:none}
+    .notification-row > form,
+    .notification-action-placeholder{flex-basis:70px;width:70px;min-width:70px}
+}
