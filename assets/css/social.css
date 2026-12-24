@@ -212,3 +212,15 @@
 @media (prefers-reduced-motion: reduce) {
     #following-search-results { transition: none; }
 }
+
+
+/* Clear the current people search without leaving the Following page. */
+.following-search-clear {
+    flex: 0 0 auto;
+    margin-left: 2px;
+    color: var(--sage);
+    font: 600 10px var(--sans);
+    text-decoration: none;
+    white-space: nowrap;
+}
+.following-search-clear:hover { color: var(--coral); }
