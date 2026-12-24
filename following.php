@@ -38,7 +38,7 @@ if ($search !== '') {
 <form id="following-people-search" class="following-people-search feed-search" method="get" action="following.php" role="search">
     <input type="search" name="q" value="<?= e($search) ?>" placeholder="Search people..." aria-label="Search people to follow">
     <button type="submit">Search</button>
-    <?php if ($search !== ''): ?><a class="following-search-clear" href="following.php" aria-label="Clear people search">Clear</a><?php endif; ?>
+    <a class="following-search-clear" href="following.php" aria-label="Clear people search" <?= $search === '' ? 'hidden' : '' ?>>Clear</a>
 </form>
 <div id="following-search-results" aria-live="polite">
 <?php if ($search !== ''): ?>
