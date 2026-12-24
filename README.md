@@ -150,3 +150,47 @@ Phase 5 adds the community layer to Summerly:
 8. Test unfollowing and confirm the Following feed no longer shows new posts from that account.
 
 The existing database already contains the users profile fields and follows relationship table required for this phase. No database re-import or schema change is required.
+
+
+## Phase 6: Messaging and notifications
+
+Phase 6 adds one-to-one private conversations, an inbox, message history, unread indicators, read status, in-app message notifications, and email alerts sent through the existing PHPMailer configuration. No new database tables are required.
+
+### Testing Phase 6
+
+1. Log in with two verified test accounts.
+2. Open the other account's profile and select **Message**.
+3. Send a message and verify that it appears in the recipient's inbox.
+4. Reply from the second account and confirm the conversation history is visible to both accounts.
+5. Open Notifications and verify the message notification appears.
+6. Check the recipient email inbox for the new-message email.
+
+## Phase 7: Admin dashboard and moderation
+
+Phase 7 adds an administrator-only dashboard at `admin.php` with user statistics, post statistics, report queue, user suspension/reactivation, and post hiding/restoration. Logged-in users can submit reports on other users' profiles and posts. All management actions use POST requests and CSRF validation. Admin authorization is checked against the database on every dashboard request.
+
+### Enable the first administrator
+
+The database already includes a `role` field on the `users` table. After creating and verifying the account that should be the administrator, open phpMyAdmin, select `summerly_db`, open the SQL tab, and run the following statement after replacing the email with that account's verified email:
+
+```sql
+UPDATE users
+SET role = 'admin'
+WHERE email = 'your-verified-admin-email@example.com'
+  AND email_verified_at IS NOT NULL;
+```
+
+Log out and log back in so the admin navigation link appears. Do not make every account an administrator.
+
+### Testing Phase 7
+
+1. Promote one verified account using the SQL statement above.
+2. Log out and log in again with that account.
+3. Open **Admin** from the navigation and confirm the dashboard loads.
+4. Log in with a normal account and try opening `admin.php`; access should be denied.
+5. Submit a report on another user's post or profile and confirm it appears in the report queue.
+6. Review, dismiss, or action the report.
+7. Suspend a test user and confirm the user cannot log in; reactivate the account from the dashboard.
+8. Hide a test post and confirm it disappears from public discovery; restore it and confirm it appears again.
+
+No database re-import or schema migration is required for Phase 7. The existing `users.role`, `users.account_status`, `posts.status`, and `reports` fields support the dashboard.
