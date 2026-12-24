@@ -16,3 +16,13 @@
         font-size: 11px;
     }
 }
+
+
+/* Consistent readable text sizing across inbox, conversations, and notifications. */
+.conversation-row, .conversation-preview, .message-preview,
+.chat-bubble, .chat-first-message, .chat-success, .chat-error,
+.notification-copy a, .notification-copy time {
+    font-size: 14px;
+}
+.notification-copy a { line-height: 1.7; }
+.notification-copy time { font-size: 12px; }
