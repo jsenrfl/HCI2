@@ -97,6 +97,7 @@ $pageTitle = 'Discover ideas for your sunny side';
             <?php if ($categorySlug !== ''): ?><input type="hidden" name="category" value="<?= e($categorySlug) ?>"><?php endif; ?>
         </form>
 
+        <div id="discovery-results" aria-live="polite">
         <div class="search-results-heading post-results-heading">
             <div>
                 <span class="eyebrow">IDEAS TO EXPLORE</span>
@@ -123,6 +124,7 @@ $pageTitle = 'Discover ideas for your sunny side';
             <?php endforeach; ?>
         </div>
         <?php if (!$posts): ?><p class="empty-state"><?= $search !== '' || $categorySlug !== '' ? 'No posts matched your search. Try another keyword or category.' : 'There are no posts here yet. Be the first to share a little inspiration!' ?></p><?php endif; ?>
+        </div>
         <?php if ($isLoggedIn): ?><div class="feed-create-cta"><span>Have something inspiring to share?</span><a class="button button-dark" href="create-post.php">Create a post ↗</a></div><?php endif; ?>
     </section>
     <section class="join-banner"><div class="join-sun" aria-hidden="true">☼</div><div><span class="eyebrow">A LITTLE SPACE FOR BIG IDEAS</span><h2>Your next favorite thing<br>is waiting to be found.</h2></div><a class="button button-light" href="<?= $isLoggedIn ? 'create-post.php' : 'register.php' ?>"><?= $isLoggedIn ? 'Share an idea' : 'Make it yours' ?> <span aria-hidden="true">↗</span></a></section>
