@@ -1,22 +1,52 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/config/app.php';
+require_once __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/functions.php';
 
-if (session_status() !== PHP_SESSION_ACTIVE) {
-    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
-    session_set_cookie_params([
-        'lifetime' => 0,
-        'path' => '/',
-        'secure' => $isHttps,
-        'httponly' => true,
-        'samesite' => 'Lax',
-    ]);
-    session_start();
+$isLoggedIn = is_logged_in();
+$userId = $isLoggedIn ? (int) $_SESSION['user_id'] : 0;
+$search = trim((string) ($_GET['q'] ?? ''));
+$categorySlug = trim((string) ($_GET['category'] ?? ''));
+
+$categories = $pdo->query('SELECT id, name, slug FROM categories ORDER BY name')->fetchAll();
+$where = ['p.status = "published"', 'p.deleted_at IS NULL', '(p.visibility = "public" OR p.user_id = ?)'];
+$params = [$userId];
+
+if ($categorySlug !== '') {
+    $where[] = 'c.slug = ?';
+    $params[] = $categorySlug;
+}
+if ($search !== '') {
+    $where[] = '(p.title LIKE ? OR p.description LIKE ? OR u.username LIKE ? OR EXISTS (
+        SELECT 1 FROM post_tags search_pt JOIN tags search_t ON search_t.id = search_pt.tag_id
+        WHERE search_pt.post_id = p.id AND search_t.name LIKE ?
+    ))';
+    $term = '%' . $search . '%';
+    array_push($params, $term, $term, $term, $term);
 }
 
-$isLoggedIn = is_logged_in();
+$sql = 'SELECT p.id, p.user_id, p.title, p.description, p.image_path, p.created_at,
+               u.username, u.display_name, c.name AS category_name, c.slug AS category_slug,
+               GROUP_CONCAT(DISTINCT t.name ORDER BY t.name SEPARATOR " ") AS tag_names,
+               EXISTS(
+                   SELECT 1 FROM board_posts bp JOIN boards b ON b.id = bp.board_id
+                   WHERE bp.post_id = p.id AND b.user_id = ?
+               ) AS is_saved
+        FROM posts p
+        JOIN users u ON u.id = p.user_id
+        LEFT JOIN categories c ON c.id = p.category_id
+        LEFT JOIN post_tags pt ON pt.post_id = p.id
+        LEFT JOIN tags t ON t.id = pt.tag_id
+        WHERE ' . implode(' AND ', $where) . '
+        GROUP BY p.id
+        ORDER BY p.created_at DESC
+        LIMIT 60';
+
+$feedParams = [$userId, ...$params];
+$feedStmt = $pdo->prepare($sql);
+$feedStmt->execute($feedParams);
+$posts = $feedStmt->fetchAll();
 
 $pageTitle = 'Discover ideas for your sunny side';
 ?>
@@ -32,117 +62,86 @@ $pageTitle = 'Discover ideas for your sunny side';
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/posts.css">
 </head>
 <body>
-    <header class="site-header">
-        <a class="brand" href="index.php" aria-label="Summerly home">
-            <span class="brand-mark" aria-hidden="true">
-                <svg viewBox="0 0 40 40" role="img"><circle cx="20" cy="20" r="7"></circle><path d="M20 2v6M20 32v6M2 20h6M32 20h6M7.3 7.3l4.2 4.2m17 17 4.2 4.2m0-25.4-4.2 4.2m-17 17-4.2 4.2"></path></svg>
-            </span>
-            <span>summerly</span>
-        </a>
-        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-navigation"><span></span><span></span><span></span></button>
-        <nav class="main-navigation" id="main-navigation" aria-label="Main navigation">
-            <a class="nav-link active" href="#discover">Discover</a>
-            <a class="nav-link" href="#categories">Explore</a>
-            <a class="nav-link" href="#inspiration">Ideas</a>
-        </nav>
-        <div class="header-actions">
-            <?php if ($isLoggedIn): ?>
-                <span class="login-link">Hi, <?= e((string) ($_SESSION['display_name'] ?? $_SESSION['username'] ?? 'there')) ?></span>
-                <form action="logout.php" method="post" class="header-logout-form">
-                    <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-                    <button class="button button-coral button-small" type="submit">Log out</button>
-                </form>
-            <?php else: ?>
-                <a class="login-link" href="login.php">Log in</a>
-                <a class="button button-coral button-small" href="register.php">Sign up</a>
-            <?php endif; ?>
+<header class="site-header">
+    <a class="brand" href="index.php" aria-label="Summerly home"><span class="brand-mark">☼</span><span>summerly</span></a>
+    <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-navigation"><span></span><span></span><span></span></button>
+    <nav class="main-navigation" id="main-navigation" aria-label="Main navigation">
+        <a class="nav-link active" href="index.php">Discover</a>
+        <?php if ($isLoggedIn): ?><a class="nav-link" href="boards.php">My boards</a><?php endif; ?>
+    </nav>
+    <div class="header-actions">
+        <?php if ($isLoggedIn): ?>
+            <span class="login-link">Hi, <?= e((string) ($_SESSION['display_name'] ?? $_SESSION['username'] ?? 'there')) ?></span>
+            <a class="button button-dark button-small" href="create-post.php">＋ Create</a>
+            <form action="logout.php" method="post" class="header-logout-form"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><button class="button button-coral button-small" type="submit">Log out</button></form>
+        <?php else: ?>
+            <a class="login-link" href="login.php">Log in</a>
+            <a class="button button-coral button-small" href="register.php">Sign up</a>
+        <?php endif; ?>
+    </div>
+</header>
+
+<main>
+    <section class="hero" id="discover">
+        <div class="hero-copy">
+            <span class="eyebrow"><span class="eyebrow-sun">✳</span> A little inspiration goes a long way</span>
+            <h1>Find your kind<br>of <em>sunshine.</em></h1>
+            <p>A place to collect inspiration, discover ideas, and share your world. Whatever you're dreaming up, let it start here.</p>
+            <a class="button button-dark" href="#inspiration">Explore inspiration <span aria-hidden="true">↗</span></a>
+            <div class="hero-note"><span class="note-avatars"><i>✿</i><i>☼</i><i>✳</i></span><span>Good ideas grow better together.</span></div>
         </div>
-    </header>
+        <div class="hero-art" aria-label="Summer inspired collage">
+            <div class="hero-photo hero-photo-main"><img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1000&q=85" alt="Warm golden sunlight over a field"></div>
+            <div class="hero-photo hero-photo-small"><img src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=600&q=85" alt="Soft colorful flowers"></div>
+            <div class="hero-sticker sticker-sun">☼</div><div class="hero-sticker sticker-note">collect<br>little joys <span>♡</span></div><div class="hero-doodle" aria-hidden="true">〰</div>
+        </div>
+    </section>
 
-    <main>
-        <section class="hero" id="discover">
-            <div class="hero-copy">
-                <span class="eyebrow"><span class="eyebrow-sun">✳</span> A little inspiration goes a long way</span>
-                <h1>Find your kind<br>of <em>sunshine.</em></h1>
-                <p>A place to collect inspiration, discover ideas, and share your world. Whatever you're dreaming up, let it start here.</p>
-                <a class="button button-dark" href="#inspiration">Explore inspiration <span aria-hidden="true">↗</span></a>
-                <div class="hero-note"><span class="note-avatars"><i>✿</i><i>☼</i><i>✳</i></span><span>Good ideas grow better together.</span></div>
+    <section class="inspiration-section" id="inspiration">
+        <div class="section-heading">
+            <div><span class="eyebrow">YOUR DAILY DOSE OF IDEAS</span><h2>Made for your <em>mood.</em></h2></div>
+            <p>Save the things you love.<br>Come back whenever you need a spark.</p>
+        </div>
+        <?php if (isset($_GET['posted'])): ?><p class="success-message">Your post is now live. Thanks for sharing!</p><?php endif; ?>
+        <?php if (isset($_GET['deleted'])): ?><p class="success-message">Your post has been removed.</p><?php endif; ?>
+        <form class="discovery-toolbar discovery-form" method="get" action="index.php">
+            <div class="category-list" role="group" aria-label="Filter posts by category">
+                <a class="category-chip <?= $categorySlug === '' ? 'active' : '' ?>" href="index.php<?= $search !== '' ? '?q=' . urlencode($search) : '' ?>">For you</a>
+                <?php foreach ($categories as $category): ?>
+                    <a class="category-chip <?= $categorySlug === $category['slug'] ? 'active' : '' ?>" href="index.php?category=<?= urlencode($category['slug']) ?><?= $search !== '' ? '&q=' . urlencode($search) : '' ?>"><?= e($category['name']) ?></a>
+                <?php endforeach; ?>
             </div>
-            <div class="hero-art" aria-label="Summer inspired collage">
-                <div class="hero-photo hero-photo-main"><img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1000&q=85" alt="Warm golden sunlight over a field"></div>
-                <div class="hero-photo hero-photo-small"><img src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=600&q=85" alt="Soft colorful flowers"></div>
-                <div class="hero-sticker sticker-sun">☼</div>
-                <div class="hero-sticker sticker-note">collect<br>little joys <span>♡</span></div>
-                <div class="hero-doodle" aria-hidden="true">〰</div>
-            </div>
-        </section>
+            <label class="feed-search"><span aria-hidden="true">⌕</span><input type="search" name="q" value="<?= e($search) ?>" placeholder="Find an idea..." aria-label="Search posts"><button type="submit">Search</button></label>
+            <?php if ($categorySlug !== ''): ?><input type="hidden" name="category" value="<?= e($categorySlug) ?>"><?php endif; ?>
+        </form>
 
-        <section class="inspiration-section" id="inspiration">
-            <div class="section-heading">
-                <div><span class="eyebrow">YOUR DAILY DOSE OF IDEAS</span><h2>Made for your <em>mood.</em></h2></div>
-                <p>Save the things you love.<br>Come back whenever you need a spark.</p>
-            </div>
-            <div class="discovery-toolbar" id="categories">
-                <div class="category-list" role="group" aria-label="Filter inspiration by category">
-                    <button class="category-chip active" type="button" data-filter="all">For you</button>
-                    <button class="category-chip" type="button" data-filter="interiors">Interiors</button>
-                    <button class="category-chip" type="button" data-filter="style">Style</button>
-                    <button class="category-chip" type="button" data-filter="food">Food</button>
-                    <button class="category-chip" type="button" data-filter="travel">Travel</button>
-                    <button class="category-chip" type="button" data-filter="nature">Nature</button>
-                </div>
-                <label class="feed-search"><span aria-hidden="true">⌕</span><input type="search" id="idea-search" placeholder="Find an idea..." aria-label="Search inspiration cards"></label>
-            </div>
-            <div class="masonry-grid" id="idea-grid">
-                <article class="idea-card" data-category="interiors" data-search="sunny cozy living room neutral home decor">
-                    <div class="idea-image image-tall"><img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=800&q=85" alt="Warm and cozy neutral living room" loading="lazy"><button class="save-button" type="button" aria-label="Save cozy living room idea" aria-pressed="false">♡</button></div>
-                    <div class="idea-meta"><div><span class="idea-category">INTERIORS</span><h3>A softer kind of Sunday</h3></div><span class="idea-more">↗</span></div>
+        <div class="masonry-grid" id="idea-grid">
+            <?php foreach ($posts as $post): ?>
+                <article class="idea-card">
+                    <div class="idea-image <?= (strlen((string) $post['title']) % 3 === 0) ? 'image-tall' : '' ?>">
+                        <a href="view-post.php?id=<?= (int) $post['id'] ?>"><img src="<?= e($post['image_path']) ?>" alt="<?= e($post['title']) ?>" loading="lazy"></a>
+                        <?php if ($isLoggedIn && (int) $post['user_id'] !== $userId): ?>
+                            <form class="feed-save-form" action="save-post.php" method="post">
+                                <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                                <input type="hidden" name="post_id" value="<?= (int) $post['id'] ?>">
+                                <input type="hidden" name="return_to" value="<?= e('index.php?' . http_build_query($_GET)) ?>">
+                                <button class="save-button" type="submit" name="action" value="<?= $post['is_saved'] ? 'unsave' : 'save' ?>" aria-label="<?= $post['is_saved'] ? 'Remove saved post' : 'Save post' ?>"><?= $post['is_saved'] ? '♥' : '♡' ?></button>
+                            </form>
+                        <?php elseif (!$isLoggedIn): ?><a class="save-button save-link" href="login.php" aria-label="Log in to save">♡</a><?php endif; ?>
+                    </div>
+                    <div class="idea-meta"><div><span class="idea-category"><?= e(strtoupper($post['category_name'] ?: 'INSPIRATION')) ?></span><h3><a href="view-post.php?id=<?= (int) $post['id'] ?>"><?= e($post['title']) ?></a></h3><span class="post-card-author">by <?= e($post['display_name']) ?></span></div><a class="idea-more" href="view-post.php?id=<?= (int) $post['id'] ?>" aria-label="View post">↗</a></div>
                 </article>
-                <article class="idea-card" data-category="nature" data-search="wildflowers flowers garden summer nature">
-                    <div class="idea-image"><img src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=800&q=85" alt="A bouquet of colorful spring flowers" loading="lazy"><button class="save-button" type="button" aria-label="Save flower inspiration" aria-pressed="false">♡</button></div>
-                    <div class="idea-meta"><div><span class="idea-category">NATURE</span><h3>Flowers for no reason</h3></div><span class="idea-more">↗</span></div>
-                </article>
-                <article class="idea-card" data-category="food" data-search="fresh strawberries summer fruit food">
-                    <div class="idea-image image-short"><img src="https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=800&q=85" alt="Fresh strawberries in a bowl" loading="lazy"><button class="save-button" type="button" aria-label="Save fresh fruit idea" aria-pressed="false">♡</button></div>
-                    <div class="idea-meta"><div><span class="idea-category">FOOD</span><h3>A taste of the sunshine</h3></div><span class="idea-more">↗</span></div>
-                </article>
-                <article class="idea-card" data-category="travel" data-search="coastal vacation ocean beach travel">
-                    <div class="idea-image image-tall"><img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=85" alt="Turquoise ocean and a sunny beach" loading="lazy"><button class="save-button" type="button" aria-label="Save beach destination" aria-pressed="false">♡</button></div>
-                    <div class="idea-meta"><div><span class="idea-category">TRAVEL</span><h3>Somewhere by the sea</h3></div><span class="idea-more">↗</span></div>
-                </article>
-                <article class="idea-card" data-category="style" data-search="summer outfit fashion linen neutral style">
-                    <div class="idea-image"><img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=800&q=85" alt="Minimal summer fashion outfit" loading="lazy"><button class="save-button" type="button" aria-label="Save summer style idea" aria-pressed="false">♡</button></div>
-                    <div class="idea-meta"><div><span class="idea-category">STYLE</span><h3>Easy days, easy outfits</h3></div><span class="idea-more">↗</span></div>
-                </article>
-                <article class="idea-card" data-category="interiors" data-search="minimal home interior plants room decor">
-                    <div class="idea-image image-short"><img src="https://images.unsplash.com/photo-1616486029423-aaa4789e8c9a?auto=format&fit=crop&w=800&q=85" alt="Thoughtfully styled modern home interior" loading="lazy"><button class="save-button" type="button" aria-label="Save home decor idea" aria-pressed="false">♡</button></div>
-                    <div class="idea-meta"><div><span class="idea-category">INTERIORS</span><h3>Make room for calm</h3></div><span class="idea-more">↗</span></div>
-                </article>
-                <article class="idea-card" data-category="nature" data-search="golden hour sunset landscape field">
-                    <div class="idea-image"><img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=800&q=85" alt="Golden hour across a quiet landscape" loading="lazy"><button class="save-button" type="button" aria-label="Save golden hour inspiration" aria-pressed="false">♡</button></div>
-                    <div class="idea-meta"><div><span class="idea-category">NATURE</span><h3>Chasing golden hour</h3></div><span class="idea-more">↗</span></div>
-                </article>
-                <article class="idea-card" data-category="food" data-search="coffee cafe iced drink summer">
-                    <div class="idea-image"><img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=800&q=85" alt="A refreshing iced coffee drink" loading="lazy"><button class="save-button" type="button" aria-label="Save coffee inspiration" aria-pressed="false">♡</button></div>
-                    <div class="idea-meta"><div><span class="idea-category">FOOD</span><h3>Slow mornings, always</h3></div><span class="idea-more">↗</span></div>
-                </article>
-            </div>
-            <p class="empty-state" id="empty-state" hidden>No ideas found. Try another search or category.</p>
-        </section>
-
-        <section class="join-banner">
-            <div class="join-sun" aria-hidden="true">☼</div>
-            <div><span class="eyebrow">A LITTLE SPACE FOR BIG IDEAS</span><h2>Your next favorite thing<br>is waiting to be found.</h2></div>
-            <a class="button button-light" href="register.php">Make it yours <span aria-hidden="true">↗</span></a>
-        </section>
-    </main>
-    <footer class="site-footer">
-        <a class="brand brand-footer" href="index.php"><span class="brand-mark" aria-hidden="true">☼</span><span>summerly</span></a>
-        <p>A place to collect inspiration, discover ideas, and share your world.</p>
-        <span class="footer-copy">© <?= date('Y') ?> Summerly. Made for sunny minds.</span>
-    </footer>
-    <script src="assets/js/app.js"></script>
+            <?php endforeach; ?>
+        </div>
+        <?php if (!$posts): ?><p class="empty-state"><?= $search !== '' || $categorySlug !== '' ? 'No posts matched your search. Try another keyword or category.' : 'There are no posts here yet. Be the first to share a little inspiration!' ?></p><?php endif; ?>
+        <?php if ($isLoggedIn): ?><div class="feed-create-cta"><span>Have something inspiring to share?</span><a class="button button-dark" href="create-post.php">Create a post ↗</a></div><?php endif; ?>
+    </section>
+    <section class="join-banner"><div class="join-sun" aria-hidden="true">☼</div><div><span class="eyebrow">A LITTLE SPACE FOR BIG IDEAS</span><h2>Your next favorite thing<br>is waiting to be found.</h2></div><a class="button button-light" href="<?= $isLoggedIn ? 'create-post.php' : 'register.php' ?>"><?= $isLoggedIn ? 'Share an idea' : 'Make it yours' ?> <span aria-hidden="true">↗</span></a></section>
+</main>
+<footer class="site-footer"><a class="brand brand-footer" href="index.php"><span class="brand-mark">☼</span><span>summerly</span></a><p>A place to collect inspiration, discover ideas, and share your world.</p><span class="footer-copy">© <?= date('Y') ?> Summerly. Made for sunny minds.</span></footer>
+<script src="assets/js/app.js"></script>
 </body>
 </html>
