@@ -264,3 +264,16 @@ html{
         padding-left: 10px;
     }
 }
+
+
+/* Improve readability of the shared navigation labels. */
+@media (min-width: 821px) {
+    .site-header .nav-link {
+        font-size: 14px;
+    }
+}
+@media (max-width: 820px) {
+    .site-header .nav-link {
+        font-size: 15px;
+    }
+}
