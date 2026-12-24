@@ -72,7 +72,8 @@ HCI2/
 ├── includes/
 │   ├── auth.php
 │   ├── bootstrap.php
-│   └── functions.php
+│   ├── functions.php
+│   └── posts.php
 ├── uploads/
 │   ├── avatars/
 │   └── posts/
@@ -80,13 +81,19 @@ HCI2/
 ├── .gitignore
 ├── composer.json
 ├── composer.lock
+├── boards.php
+├── create-post.php
+├── delete-post.php
+├── edit-post.php
 ├── forgot-password.php
 ├── index.php
 ├── login.php
 ├── logout.php
 ├── register.php
 ├── reset-password.php
+├── save-post.php
 ├── verify-email.php
+├── view-post.php
 └── README.md
 ```
 
@@ -110,18 +117,9 @@ Phase 1 establishes the database schema, configuration, shared bootstrap, and re
 1. Pull the latest project files from GitHub.
 2. From the project root, run `composer install` so PHPMailer is available in `vendor/`.
 3. Copy `.env.example` to `.env` if you have not already done so.
-4. Keep your existing database settings and fill in the SMTP settings in `.env`. Never commit `.env` or share your SMTP password.
+4. Keep your existing root `config.php` with its SMTP array settings. It must stay local and must not be committed to GitHub.
 5. For Gmail, use an app password where required by Google; do not use your normal Google account password.
 6. Make sure the `summerly_db` database from Phase 1 has been imported. Do not re-import `database/summerly.sql` into a database that already contains data because the script drops and recreates its tables.
 7. Open `http://localhost/HCI2/register.php` to create a test account.
 
-SMTP environment variables:
-- `MAIL_HOST`
-- `MAIL_PORT`
-- `MAIL_ENCRYPTION` (`tls` for port 587 or `ssl` for port 465)
-- `MAIL_USERNAME`
-- `MAIL_PASSWORD`
-- `MAIL_FROM_ADDRESS`
-- `MAIL_FROM_NAME`
-
-Email delivery requires a working SMTP account and the PHPMailer Composer dependency. If sending fails, check the PHP/Apache error log and your SMTP settings.
+The mailer reads `smtp_host`, `smtp_username`, `smtp_password`, `smtp_port`, `sender_email`, and `sender_name` from the array returned by your root `config.php`. Email delivery also requires the PHPMailer Composer dependency. If sending fails, check the PHP/Apache error log and your SMTP settings.
