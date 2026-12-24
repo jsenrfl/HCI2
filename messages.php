@@ -82,6 +82,6 @@ $unreadTotal = array_sum(array_map(static fn(array $row): int => (int) $row['unr
 </a>
 <?php endforeach; ?></div><?php endif; ?>
 </section></main>
-<footer class="site-footer"><a class="brand brand-footer" href="index.php"><span class="brand-mark">☼</span><span>summerly</span></a><p>A place to collect inspiration, discover ideas, and share your world.</p></footer>
+<footer class="site-footer"><a class="brand brand-footer" href="index.php"><span class="brand-mark">☼</span><span>summerly</span></a><p>A place to collect inspiration, discover ideas, and share your world.</p><span class="footer-copy">© 2026 Summerly. Made for sunny minds.</span></footer>
 <script src="assets/js/app.js" defer></script>
 </body></html>
