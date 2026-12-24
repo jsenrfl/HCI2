@@ -112,3 +112,11 @@
     .signup-loading { transition: none; }
     .signup-spinner { animation-duration: 2s; }
 }
+
+
+/* Consistent readable text sizing across login, registration, and verification. */
+.auth-intro, .auth-field label, .auth-alert, .auth-links,
+.auth-help, .auth-field input {
+    font-size: 14px;
+}
+.auth-help { line-height: 1.7; }
