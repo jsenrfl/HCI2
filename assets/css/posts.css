@@ -97,3 +97,29 @@
     white-space: nowrap;
 }
 .discovery-search-clear:hover { color: var(--coral); }
+
+
+/* Give the Discover search controls enough room so Clear and Search never get clipped. */
+.discovery-form .feed-search {
+    box-sizing: border-box;
+    width: min(320px, 100%);
+    min-width: 280px;
+    padding: 0 14px;
+    gap: 10px;
+    flex: 0 0 auto;
+}
+.discovery-form .feed-search input {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+.discovery-form .feed-search button,
+.discovery-form .feed-search .discovery-search-clear {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+@media (max-width: 650px) {
+    .discovery-form .feed-search {
+        width: 100%;
+        min-width: 0;
+    }
+}
