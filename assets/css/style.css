@@ -229,3 +229,24 @@ html{
         font-size:11px;
     }
 }
+
+/* Consistent footer layout and copyright across all full-site pages. */
+.site-footer{
+    min-height:104px;
+    box-sizing:border-box;
+    flex-wrap:wrap;
+    justify-content:flex-start;
+}
+.site-footer .brand-footer{flex:0 0 auto}
+.site-footer p{flex:1 1 240px}
+.site-footer .footer-copy{
+    flex:0 0 auto;
+    margin-left:auto;
+    white-space:nowrap;
+    line-height:1.5;
+}
+@media(max-width:650px){
+    .site-footer{min-height:0;align-items:flex-start;gap:10px}
+    .site-footer p{flex:0 1 auto}
+    .site-footer .footer-copy{margin-left:0;white-space:normal}
+}
