@@ -81,7 +81,8 @@ $messages = $messagesStmt->fetchAll();
 <div class="chat-line <?= $mine ? 'chat-mine' : 'chat-theirs' ?>"><div class="chat-bubble"><?= nl2br(e($message['message_body'])) ?><time><?= e(date('M j, g:i A', strtotime((string) $message['sent_at']))) ?><?= $mine && $message['read_at'] ? ' · Read' : '' ?></time></div></div>
 <?php endforeach; ?>
 </div>
-<form class="chat-compose" method="post" action="conversation.php?id=<?= $conversationId ?>"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><label class="visually-hidden" for="message_body">Your message</label><textarea id="message_body" name="message_body" rows="2" maxlength="3000" placeholder="Write a message..." required></textarea><button class="button button-dark" type="submit">Send ↗</button></form>
+<form class="chat-compose" id="chat-compose" method="post" action="conversation.php?id=<?= $conversationId ?>"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><label class="visually-hidden" for="message_body">Your message</label><textarea id="message_body" name="message_body" rows="2" maxlength="3000" placeholder="Write a message..." required></textarea><button class="button button-dark" type="submit">Send ↗</button></form>
+<div class="message-sending-overlay" id="message-sending-overlay" aria-hidden="true" role="status" aria-live="polite"><div class="message-sending-card"><span class="message-sending-spinner" aria-hidden="true"></span><strong>Sending your message...</strong><p>Please wait a moment.</p></div></div>
 </section></main>
 <script>const historyBox=document.getElementById('chat-history');if(historyBox){historyBox.scrollTop=historyBox.scrollHeight;}</script>
 <script src="assets/js/app.js" defer></script>
