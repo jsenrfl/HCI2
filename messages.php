@@ -42,7 +42,7 @@ if (isset($_GET['user'])) {
             redirect('messages.php');
         }
     }
-    redirect('conversation.php?id=' . $conversationId);
+    redirect('conversation.php?id=' . $conversationId . ((($_GET['from'] ?? '') === 'notifications') ? '&from=notifications' : ''));
 }
 
 $list = $pdo->prepare(
