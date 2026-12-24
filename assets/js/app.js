@@ -17,3 +17,23 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
+
+
+// Show a branded loading screen while registration is submitted for email verification.
+document.addEventListener('DOMContentLoaded', () => {
+    const registerForm = document.querySelector('.register-form');
+    const loadingScreen = document.querySelector('#signup-loading');
+
+    if (!registerForm || !loadingScreen) return;
+
+    registerForm.addEventListener('submit', () => {
+        loadingScreen.classList.add('is-visible');
+        loadingScreen.setAttribute('aria-hidden', 'false');
+
+        const submitButton = registerForm.querySelector('button[type="submit"]');
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.setAttribute('aria-busy', 'true');
+        }
+    });
+});
