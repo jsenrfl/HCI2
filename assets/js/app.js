@@ -39,33 +39,76 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 
-// Give chat users immediate feedback while their message is submitted.
+// Send chat messages asynchronously without reloading the conversation.
 document.addEventListener('DOMContentLoaded', () => {
     const chatForm = document.querySelector('#chat-compose');
-    const sendingOverlay = document.querySelector('#message-sending-overlay');
+    const chatHistory = document.querySelector('#chat-history');
+    const messageInput = document.querySelector('#message_body');
+    const sendStatus = document.querySelector('#chat-send-status');
 
-    if (!chatForm || !sendingOverlay) return;
+    if (!chatForm || !chatHistory || !messageInput) return;
 
-    chatForm.addEventListener('submit', (event) => {
-        if (!chatForm.reportValidity()) {
-            event.preventDefault();
-            return;
-        }
-
-        if (chatForm.dataset.submitting === 'true') {
-            event.preventDefault();
-            return;
-        }
-
-        chatForm.dataset.submitting = 'true';
-        sendingOverlay.classList.add('is-visible');
-        sendingOverlay.setAttribute('aria-hidden', 'false');
+    chatForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!chatForm.reportValidity() || chatForm.dataset.submitting === 'true') return;
 
         const sendButton = chatForm.querySelector('button[type="submit"]');
+        const originalButtonText = sendButton ? sendButton.textContent : 'Send';
+        const messageText = messageInput.value.trim();
+        if (!messageText) return;
+
+        chatForm.dataset.submitting = 'true';
         if (sendButton) {
             sendButton.disabled = true;
             sendButton.textContent = 'Sending...';
             sendButton.setAttribute('aria-busy', 'true');
+        }
+        if (sendStatus) {
+            sendStatus.textContent = 'Sending your message...';
+            sendStatus.classList.remove('is-error');
+        }
+
+        try {
+            const response = await fetch(chatForm.action, {
+                method: 'POST',
+                body: new FormData(chatForm),
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                credentials: 'same-origin'
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Your message could not be sent. Please try again.');
+            }
+
+            const emptyMessage = chatHistory.querySelector('.chat-first-message');
+            if (emptyMessage) emptyMessage.remove();
+
+            const line = document.createElement('div');
+            line.className = 'chat-line chat-mine';
+            const bubble = document.createElement('div');
+            bubble.className = 'chat-bubble';
+            bubble.append(document.createTextNode(result.message.body));
+            const time = document.createElement('time');
+            time.textContent = result.message.time;
+            bubble.append(time);
+            line.append(bubble);
+            chatHistory.append(line);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+            messageInput.value = '';
+            if (sendStatus) sendStatus.textContent = 'Message sent.';
+        } catch (error) {
+            if (sendStatus) {
+                sendStatus.textContent = error.message || 'Connection problem. Please try again.';
+                sendStatus.classList.add('is-error');
+            }
+        } finally {
+            chatForm.dataset.submitting = 'false';
+            if (sendButton) {
+                sendButton.disabled = false;
+                sendButton.textContent = originalButtonText;
+                sendButton.removeAttribute('aria-busy');
+            }
+            messageInput.focus();
         }
     });
 });
