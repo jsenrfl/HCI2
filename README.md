@@ -61,7 +61,8 @@ HCI2/
 │   ├── css/
 │   │   ├── style.css
 │   │   ├── auth.css
-│   │   └── posts.css
+│   │   ├── posts.css
+│   │   └── social.css
 │   └── js/
 │       └── app.js
 ├── config/
@@ -83,6 +84,11 @@ HCI2/
 ├── composer.json
 ├── composer.lock
 ├── boards.php
+├── connections.php
+├── edit-profile.php
+├── follow.php
+├── following.php
+├── profile.php
 ├── create-post.php
 ├── delete-post.php
 ├── edit-post.php
@@ -119,3 +125,28 @@ HCI2/
 7. Open `http://localhost/HCI2/register.php` to create a test account.
 
 The mailer reads `smtp_host`, `smtp_username`, `smtp_password`, `smtp_port`, `sender_email`, and `sender_name` from the array returned by your root `config.php`. Email delivery also requires the PHPMailer Composer dependency. If sending fails, check the PHP/Apache error log and your SMTP settings.
+
+
+## Phase 5: Social functionality
+
+Phase 5 adds the community layer to Summerly:
+
+- Public user profiles with profile photos, display names, usernames, bios, websites, and published posts.
+- Profile editing with server-validated JPG, PNG, and WebP avatar uploads (2 MB maximum).
+- Follow and unfollow actions protected by CSRF validation.
+- Followers and following lists with follow controls.
+- A personalized Following feed showing recent public posts from followed accounts.
+- In-app notifications when someone follows an account.
+
+### Testing Phase 5
+
+1. Pull the latest files from GitHub.
+2. Log in with two verified test accounts.
+3. Open one account's profile from a post author link and follow that account.
+4. Confirm the follower count changes and a follow notification record is created.
+5. Open the Followers and Following lists and verify the accounts shown.
+6. Publish a post from the followed account and check that it appears on the other account's Following feed.
+7. Edit the profile photo, display name, bio, and website; confirm the profile updates.
+8. Test unfollowing and confirm the Following feed no longer shows new posts from that account.
+
+The existing database already contains the users profile fields and follows relationship table required for this phase. No database re-import or schema change is required.
