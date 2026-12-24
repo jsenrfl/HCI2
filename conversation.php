@@ -69,7 +69,7 @@ $messages = $messagesStmt->fetchAll();
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Chat with <?= e($other['display_name']) ?> | Summerly</title><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/messaging.css"></head>
 <body>
-<header class="site-header"><a class="brand" href="index.php"><span class="brand-mark">☼</span><span>summerly</span></a><nav class="main-navigation"><a class="nav-link" href="index.php">Discover</a><a class="nav-link" href="messages.php">Messages</a><a class="nav-link" href="notifications.php">Notifications</a></nav><div class="header-actions"><a class="login-link" href="profile.php?username=<?= urlencode((string) $_SESSION['username']) ?>">My profile</a></div></header>
+<?php $activeNav = 'messages'; require __DIR__ . '/includes/navigation.php'; ?>
 <main class="chat-wrap">
 <a class="back-link" href="messages.php">← Back to inbox</a>
 <section class="chat-panel">
@@ -84,4 +84,5 @@ $messages = $messagesStmt->fetchAll();
 <form class="chat-compose" method="post" action="conversation.php?id=<?= $conversationId ?>"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><label class="visually-hidden" for="message_body">Your message</label><textarea id="message_body" name="message_body" rows="2" maxlength="3000" placeholder="Write a message..." required></textarea><button class="button button-dark" type="submit">Send ↗</button></form>
 </section></main>
 <script>const historyBox=document.getElementById('chat-history');if(historyBox){historyBox.scrollTop=historyBox.scrollHeight;}</script>
+<script src="assets/js/app.js" defer></script>
 </body></html>
