@@ -37,3 +37,35 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 });
+
+
+// Give chat users immediate feedback while their message is submitted.
+document.addEventListener('DOMContentLoaded', () => {
+    const chatForm = document.querySelector('#chat-compose');
+    const sendingOverlay = document.querySelector('#message-sending-overlay');
+
+    if (!chatForm || !sendingOverlay) return;
+
+    chatForm.addEventListener('submit', (event) => {
+        if (!chatForm.reportValidity()) {
+            event.preventDefault();
+            return;
+        }
+
+        if (chatForm.dataset.submitting === 'true') {
+            event.preventDefault();
+            return;
+        }
+
+        chatForm.dataset.submitting = 'true';
+        sendingOverlay.classList.add('is-visible');
+        sendingOverlay.setAttribute('aria-hidden', 'false');
+
+        const sendButton = chatForm.querySelector('button[type="submit"]');
+        if (sendButton) {
+            sendButton.disabled = true;
+            sendButton.textContent = 'Sending...';
+            sendButton.setAttribute('aria-busy', 'true');
+        }
+    });
+});
