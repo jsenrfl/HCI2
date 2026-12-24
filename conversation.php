@@ -71,7 +71,7 @@ $messages = $messagesStmt->fetchAll();
 <body>
 <?php $activeNav = 'messages'; require __DIR__ . '/includes/navigation.php'; ?>
 <main class="chat-wrap">
-<a class="back-link" href="messages.php">← Back to inbox</a>
+<?php if (($_GET['from'] ?? '') === 'notifications'): ?><a class="notification-return-link" href="notifications.php">← Back to notifications</a><?php else: ?><a class="back-link" href="messages.php">← Back to inbox</a><?php endif; ?>
 <section class="chat-panel">
 <div class="chat-person"><a href="profile.php?username=<?= urlencode((string) $other['username']) ?>"><span class="message-avatar"><?php if ($other['avatar_path']): ?><img src="<?= e($other['avatar_path']) ?>" alt=""><?php else: ?><?= e(mb_strtoupper(mb_substr($other['display_name'], 0, 1))) ?><?php endif; ?></span></a><div><strong><?= e($other['display_name']) ?></strong><small>@<?= e($other['username']) ?></small></div></div>
 <?php if (isset($_GET['sent'])): ?><p class="chat-success">Message sent.</p><?php endif; ?><?php if ($error): ?><p class="chat-error"><?= e($error) ?></p><?php endif; ?>
