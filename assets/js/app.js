@@ -192,3 +192,67 @@ document.addEventListener('DOMContentLoaded', () => {
         loadResults(url, false);
     });
 });
+
+
+
+// Update Following people-search results in place without a page reload or scroll jump.
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.querySelector('#following-people-search');
+    const results = document.querySelector('#following-search-results');
+    if (!form || !results) return;
+
+    let activeRequest = 0;
+
+    const loadPeople = async (url, updateAddress = true) => {
+        const requestId = ++activeRequest;
+        const button = form.querySelector('button[type="submit"]');
+        if (button) {
+            button.disabled = true;
+            button.setAttribute('aria-busy', 'true');
+        }
+        form.setAttribute('aria-busy', 'true');
+        results.classList.add('is-searching');
+
+        try {
+            const response = await fetch(url, {
+                method: 'GET',
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' },
+                credentials: 'same-origin'
+            });
+            if (!response.ok) throw new Error('Search could not be completed.');
+            const html = await response.text();
+            const nextDocument = new DOMParser().parseFromString(html, 'text/html');
+            const nextResults = nextDocument.querySelector('#following-search-results');
+            if (!nextResults) throw new Error('Search results were not found.');
+            if (requestId !== activeRequest) return;
+
+            results.innerHTML = nextResults.innerHTML;
+            results.classList.remove('is-searching');
+            if (updateAddress) history.pushState({ followingSearch: true }, '', url);
+        } catch (error) {
+            if (requestId === activeRequest) window.location.href = url;
+        } finally {
+            if (requestId === activeRequest) {
+                results.classList.remove('is-searching');
+                if (button) {
+                    button.disabled = false;
+                    button.removeAttribute('aria-busy');
+                }
+                form.removeAttribute('aria-busy');
+            }
+        }
+    };
+
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const url = new URL(form.action, window.location.href);
+        const value = new FormData(form).get('q')?.toString().trim() || '';
+        if (value) url.searchParams.set('q', value);
+        else url.searchParams.delete('q');
+        loadPeople(url.pathname + url.search);
+    });
+
+    window.addEventListener('popstate', () => {
+        loadPeople(window.location.pathname + window.location.search, false);
+    });
+});
