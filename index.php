@@ -18,12 +18,12 @@ if ($categorySlug !== '') {
     $params[] = $categorySlug;
 }
 if ($search !== '') {
-    $where[] = '(p.title LIKE ? OR p.description LIKE ? OR u.username LIKE ? OR EXISTS (
+    $where[] = '(p.title LIKE ? OR p.description LIKE ? OR u.username LIKE ? OR u.display_name LIKE ? OR EXISTS (
         SELECT 1 FROM post_tags search_pt JOIN tags search_t ON search_t.id = search_pt.tag_id
         WHERE search_pt.post_id = p.id AND search_t.name LIKE ?
     ))';
     $term = '%' . $search . '%';
-    array_push($params, $term, $term, $term, $term);
+    array_push($params, $term, $term, $term, $term, $term);
 }
 
 $sql = 'SELECT p.id, p.user_id, p.title, p.description, p.image_path, p.created_at,
@@ -43,6 +43,23 @@ $feedParams = [$userId, ...$params];
 $feedStmt = $pdo->prepare($sql);
 $feedStmt->execute($feedParams);
 $posts = $feedStmt->fetchAll();
+
+$people = [];
+if ($search !== '') {
+    $peopleStmt = $pdo->prepare(
+        'SELECT id, username, display_name, bio, avatar_path
+         FROM users
+         WHERE account_status = "active"
+           AND (username LIKE ? OR display_name LIKE ?)
+         ORDER BY
+           CASE WHEN username = ? THEN 0 WHEN display_name = ? THEN 1 ELSE 2 END,
+           display_name ASC
+         LIMIT 12'
+    );
+    $term = '%' . $search . '%';
+    $peopleStmt->execute([$term, $term, $search, $search]);
+    $people = $peopleStmt->fetchAll();
+}
 
 $pageTitle = 'Discover ideas for your sunny side';
 ?>
@@ -114,6 +131,48 @@ $pageTitle = 'Discover ideas for your sunny side';
             <?php if ($categorySlug !== ''): ?><input type="hidden" name="category" value="<?= e($categorySlug) ?>"><?php endif; ?>
         </form>
 
+        <?php if ($search !== ''): ?>
+            <section class="search-people-section" aria-labelledby="people-results-heading">
+                <div class="search-results-heading">
+                    <div>
+                        <span class="eyebrow">FIND YOUR PEOPLE</span>
+                        <h2 id="people-results-heading">People <em>you may know.</em></h2>
+                    </div>
+                    <span class="search-result-count"><?= count($people) ?> <?= count($people) === 1 ? 'person' : 'people' ?></span>
+                </div>
+                <?php if ($people): ?>
+                    <div class="search-people-grid">
+                        <?php foreach ($people as $person): ?>
+                            <a class="search-person-card" href="profile.php?username=<?= urlencode($person['username']) ?>">
+                                <span class="search-person-avatar">
+                                    <?php if (!empty($person['avatar_path'])): ?>
+                                        <img src="<?= e($person['avatar_path']) ?>" alt="">
+                                    <?php else: ?>
+                                        <?= e(mb_strtoupper(mb_substr($person['display_name'], 0, 1))) ?>
+                                    <?php endif; ?>
+                                </span>
+                                <span class="search-person-info">
+                                    <strong><?= e($person['display_name']) ?></strong>
+                                    <small>@<?= e($person['username']) ?></small>
+                                    <?php if (!empty($person['bio'])): ?><span class="search-person-bio"><?= e($person['bio']) ?></span><?php endif; ?>
+                                </span>
+                                <span class="search-person-arrow" aria-hidden="true">↗</span>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+                <?php else: ?>
+                    <p class="search-people-empty">No people matched “<?= e($search) ?>”. Try another name or username.</p>
+                <?php endif; ?>
+            </section>
+        <?php endif; ?>
+
+        <div class="search-results-heading post-results-heading">
+            <div>
+                <span class="eyebrow">IDEAS TO EXPLORE</span>
+                <h2>Posts <em>for you.</em></h2>
+            </div>
+            <?php if ($search !== ''): ?><span class="search-result-count"><?= count($posts) ?> <?= count($posts) === 1 ? 'post' : 'posts' ?></span><?php endif; ?>
+        </div>
         <div class="masonry-grid" id="idea-grid">
             <?php foreach ($posts as $post): ?>
                 <article class="idea-card">
