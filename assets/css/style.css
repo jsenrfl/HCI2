@@ -250,3 +250,17 @@ html{
     .site-footer p{flex:0 1 auto}
     .site-footer .footer-copy{margin-left:0;white-space:normal}
 }
+
+
+/* Slightly shift the desktop navigation group toward the right. */
+@media (min-width: 821px) {
+    .site-header .main-navigation {
+        justify-content: flex-start;
+        padding-left: clamp(14px, 1.8vw, 28px);
+    }
+}
+@media (max-width: 1100px) and (min-width: 821px) {
+    .site-header .main-navigation {
+        padding-left: 10px;
+    }
+}
