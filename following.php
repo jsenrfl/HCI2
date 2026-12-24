@@ -38,6 +38,7 @@ if ($search !== '') {
 <form id="following-people-search" class="following-people-search feed-search" method="get" action="following.php" role="search">
     <input type="search" name="q" value="<?= e($search) ?>" placeholder="Search people..." aria-label="Search people to follow">
     <button type="submit">Search</button>
+    <?php if ($search !== ''): ?><a class="following-search-clear" href="following.php" aria-label="Clear people search">Clear</a><?php endif; ?>
 </form>
 <div id="following-search-results" aria-live="polite">
 <?php if ($search !== ''): ?>
@@ -60,7 +61,7 @@ if ($search !== '') {
                     <form class="search-person-follow" action="follow.php" method="post">
                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="user_id" value="<?= (int) $person['id'] ?>">
-                        <input type="hidden" name="return_to" value="following.php">
+                        <input type="hidden" name="return_to" value="<?= e('following.php' . ($search !== '' ? '?q=' . rawurlencode($search) : '')) ?>">
                         <button class="button <?= $person['is_following'] ? 'button-outline' : 'button-coral' ?>" type="submit" name="action" value="<?= $person['is_following'] ? 'unfollow' : 'follow' ?>"><?= $person['is_following'] ? 'Following ✓' : 'Follow +' ?></button>
                     </form>
                 </article>
