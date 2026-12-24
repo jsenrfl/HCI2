@@ -31,7 +31,7 @@ Summerly is a Pinterest-inspired platform for discovering, collecting, and shari
    composer install
    ```
 
-8. Visit the project URL in your browser. With the default example URL and a folder named `HCI2`, use `http://localhost/HCI2`.
+8. Visit the project URL in your browser. Use the URL that matches the folder name inside XAMPP's `htdocs` directory. For the current local setup, the folder is `myproject`, so use `http://localhost/myproject/` and keep `APP_URL=http://localhost/myproject` in your local `.env` file.
 
 ## Database connection
 
