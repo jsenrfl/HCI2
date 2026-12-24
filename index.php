@@ -47,17 +47,18 @@ $posts = $feedStmt->fetchAll();
 $people = [];
 if ($search !== '') {
     $peopleStmt = $pdo->prepare(
-        'SELECT id, username, display_name, bio, avatar_path
-         FROM users
-         WHERE account_status = "active"
-           AND (username LIKE ? OR display_name LIKE ?)
+        'SELECT u.id, u.username, u.display_name, u.bio, u.avatar_path,
+                EXISTS(SELECT 1 FROM follows f WHERE f.follower_id = ? AND f.followed_id = u.id) AS is_following
+         FROM users u
+         WHERE u.account_status = "active"
+           AND (u.username LIKE ? OR u.display_name LIKE ?)
          ORDER BY
-           CASE WHEN username = ? THEN 0 WHEN display_name = ? THEN 1 ELSE 2 END,
-           display_name ASC
+           CASE WHEN u.username = ? THEN 0 WHEN u.display_name = ? THEN 1 ELSE 2 END,
+           u.display_name ASC
          LIMIT 12'
     );
     $term = '%' . $search . '%';
-    $peopleStmt->execute([$term, $term, $search, $search]);
+    $peopleStmt->execute([$userId, $term, $term, $search, $search]);
     $people = $peopleStmt->fetchAll();
 }
 
@@ -126,21 +127,35 @@ $pageTitle = 'Discover ideas for your sunny side';
                 <?php if ($people): ?>
                     <div class="search-people-grid">
                         <?php foreach ($people as $person): ?>
-                            <a class="search-person-card" href="profile.php?username=<?= urlencode($person['username']) ?>">
-                                <span class="search-person-avatar">
-                                    <?php if (!empty($person['avatar_path'])): ?>
-                                        <img src="<?= e($person['avatar_path']) ?>" alt="">
-                                    <?php else: ?>
-                                        <?= e(mb_strtoupper(mb_substr($person['display_name'], 0, 1))) ?>
-                                    <?php endif; ?>
-                                </span>
-                                <span class="search-person-info">
-                                    <strong><?= e($person['display_name']) ?></strong>
-                                    <small>@<?= e($person['username']) ?></small>
-                                    <?php if (!empty($person['bio'])): ?><span class="search-person-bio"><?= e($person['bio']) ?></span><?php endif; ?>
-                                </span>
-                                <span class="search-person-arrow" aria-hidden="true">↗</span>
-                            </a>
+                            <article class="search-person-card">
+                                <a class="search-person-profile" href="profile.php?username=<?= urlencode($person['username']) ?>">
+                                    <span class="search-person-avatar">
+                                        <?php if (!empty($person['avatar_path'])): ?>
+                                            <img src="<?= e($person['avatar_path']) ?>" alt="">
+                                        <?php else: ?>
+                                            <?= e(mb_strtoupper(mb_substr($person['display_name'], 0, 1))) ?>
+                                        <?php endif; ?>
+                                    </span>
+                                    <span class="search-person-info">
+                                        <strong><?= e($person['display_name']) ?></strong>
+                                        <small>@<?= e($person['username']) ?></small>
+                                        <?php if (!empty($person['bio'])): ?><span class="search-person-bio"><?= e($person['bio']) ?></span><?php endif; ?>
+                                    </span>
+                                    <span class="search-person-arrow" aria-hidden="true">↗</span>
+                                </a>
+                                <?php if ($isLoggedIn && (int) $person['id'] !== $userId): ?>
+                                    <form class="search-person-follow" action="follow.php" method="post">
+                                        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                                        <input type="hidden" name="user_id" value="<?= (int) $person['id'] ?>">
+                                        <input type="hidden" name="return_to" value="<?= e('index.php?' . http_build_query($_GET)) ?>">
+                                        <button class="button <?= $person['is_following'] ? 'button-outline' : 'button-coral' ?>" type="submit" name="action" value="<?= $person['is_following'] ? 'unfollow' : 'follow' ?>"><?= $person['is_following'] ? 'Following ✓' : 'Follow +' ?></button>
+                                    </form>
+                                <?php elseif ($isLoggedIn): ?>
+                                    <span class="search-person-you">You</span>
+                                <?php else: ?>
+                                    <a class="search-person-follow-link" href="login.php">Log in to follow</a>
+                                <?php endif; ?>
+                            </article>
                         <?php endforeach; ?>
                     </div>
                 <?php else: ?>
