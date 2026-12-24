@@ -17,8 +17,8 @@ $reason = trim((string) ($_POST['reason'] ?? ''));
 $details = trim((string) ($_POST['details'] ?? ''));
 $requestedReturn = (string) ($_POST['return_to'] ?? 'index.php');
 $returnTo = 'index.php';
-if (preg_match('/^profile\\.php\\?username=[A-Za-z0-9_%.-]+$/', $requestedReturn) ||
-    preg_match('/^view-post\\.php\\?id=[0-9]+$/', $requestedReturn)) {
+if (preg_match('/^profile\.php\\?username=[A-Za-z0-9_%.-]+$/', $requestedReturn) ||
+    preg_match('/^view-post\.php\\?id=[0-9]+$/', $requestedReturn)) {
     $returnTo = $requestedReturn;
 }
 if (!in_array($type, ['post', 'user'], true) || $targetId < 1 ||
