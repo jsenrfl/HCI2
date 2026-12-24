@@ -194,3 +194,11 @@ Log out and log back in so the admin navigation link appears. Do not make every 
 8. Hide a test post and confirm it disappears from public discovery; restore it and confirm it appears again.
 
 No database re-import or schema migration is required for Phase 7. The existing `users.role`, `users.account_status`, `posts.status`, and `reports` fields support the dashboard.
+
+## Phase 8: Final testing and deployment preparation
+
+Use [TESTING.md](TESTING.md) as the final quality-assurance checklist. It covers authentication, discovery and posts, boards, social features, messaging, notifications, administration, security, responsive layouts, and deployment preparation.
+
+Before public deployment, configure HTTPS, set `APP_ENV=production` and `APP_DEBUG=false`, use a dedicated database account instead of MySQL root, and keep all credentials outside Git. Back up the database and uploaded files before making updates.
+
+The root `.htaccess` blocks direct web requests for local `.env` and `config.php` files and denies access to Git metadata when Apache's rewrite module is enabled. Keep the server configured to honor `.htaccess` rules. This is an additional safeguard, not a replacement for keeping secrets out of the public web root.
