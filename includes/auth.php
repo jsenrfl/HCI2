@@ -30,23 +30,37 @@ function auth_csrf_is_valid(): bool
 function auth_send_email(string $recipient, string $recipientName, string $subject, string $htmlBody, string $plainBody): bool
 {
     $autoload = dirname(__DIR__) . '/vendor/autoload.php';
+    $configPath = dirname(__DIR__) . '/config.php';
+
     if (!is_file($autoload)) {
         error_log('Summerly mail error: Composer dependencies are missing. Run composer install.');
         return false;
     }
 
+    if (!is_file($configPath)) {
+        error_log('Summerly mail error: The local config.php file was not found.');
+        return false;
+    }
+
     require_once $autoload;
 
-    $host = getenv('MAIL_HOST') ?: '';
-    $username = getenv('MAIL_USERNAME') ?: '';
-    $password = getenv('MAIL_PASSWORD') ?: '';
-    $fromEmail = getenv('MAIL_FROM_ADDRESS') ?: $username;
-    $fromName = getenv('MAIL_FROM_NAME') ?: 'Summerly';
-    $port = (int) (getenv('MAIL_PORT') ?: 587);
-    $encryption = strtolower(getenv('MAIL_ENCRYPTION') ?: 'tls');
+    // config.php is intentionally kept out of GitHub because it contains private credentials.
+    $mailConfig = require $configPath;
+
+    if (!is_array($mailConfig)) {
+        error_log('Summerly mail error: config.php must return an array of SMTP settings.');
+        return false;
+    }
+
+    $host = (string) ($mailConfig['smtp_host'] ?? '');
+    $username = (string) ($mailConfig['smtp_username'] ?? '');
+    $password = (string) ($mailConfig['smtp_password'] ?? '');
+    $fromEmail = (string) ($mailConfig['sender_email'] ?? $username);
+    $fromName = (string) ($mailConfig['sender_name'] ?? 'Summerly');
+    $port = (int) ($mailConfig['smtp_port'] ?? 587);
 
     if ($host === '' || $username === '' || $password === '' || $fromEmail === '') {
-        error_log('Summerly mail error: SMTP settings are incomplete in .env.');
+        error_log('Summerly mail error: SMTP settings are incomplete in config.php.');
         return false;
     }
 
@@ -60,9 +74,9 @@ function auth_send_email(string $recipient, string $recipientName, string $subje
         $mail->Port = $port;
         $mail->CharSet = 'UTF-8';
 
-        if ($encryption === 'ssl') {
+        if ($port === 465) {
             $mail->SMTPSecure = PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS;
-        } elseif ($encryption === 'tls') {
+        } else {
             $mail->SMTPSecure = PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
         }
 
@@ -73,6 +87,7 @@ function auth_send_email(string $recipient, string $recipientName, string $subje
         $mail->Body = $htmlBody;
         $mail->AltBody = $plainBody;
         $mail->send();
+
         return true;
     } catch (Throwable $exception) {
         error_log('Summerly email delivery failed: ' . $exception->getMessage());
