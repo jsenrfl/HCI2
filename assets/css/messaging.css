@@ -117,3 +117,15 @@
 }
 .notification-return-link:hover { color: var(--coral); transform: translateX(-3px); }
 .notification-return-link:focus-visible { outline: 2px solid var(--coral); outline-offset: 4px; border-radius: 3px; }
+
+
+/* Inline status for asynchronous message sending. */
+.chat-send-status {
+    min-height: 0;
+    margin: 0 18px;
+    color: var(--sage);
+    font-size: 12px;
+}
+.chat-send-status:empty { display: none; }
+.chat-send-status.is-error { color: #a4473b; }
+.chat-compose button:disabled { opacity: .65; cursor: wait; }
