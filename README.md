@@ -57,7 +57,7 @@ For PHP files inside subfolders, adjust the relative path to the includes direct
 
 ```text
 HCI2/
-├── config/
+├── assets/\n│   ├── css/\n│   │   └── style.css\n│   └── js/\n│       └── app.js\n├── config/
 │   ├── app.php
 │   ├── database.php
 │   └── env.php
